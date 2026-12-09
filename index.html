@@ -178,6 +178,9 @@
         <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
         已自動儲存
       </span>
+      <span id="cloudStatus" class="text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 flex items-center gap-1.5 transition-colors duration-300">
+        ⚪ 僅本機儲存
+      </span>
     </div>
 
     <!-- Right: Filter & Action Buttons -->
@@ -193,6 +196,14 @@
       <!-- Add Row -->
       <button id="addRowBtn" class="px-3.5 py-2 rounded-lg bg-[#a61c1c] hover:bg-[#8a1515] text-white text-sm font-medium shadow-sm transition-colors flex items-center gap-1.5 cursor-pointer">
         <span>＋</span> 新增項目
+      </button>
+
+      <!-- Cloud Sync & Settings -->
+      <button id="syncPullBtn" class="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium shadow-sm transition-colors cursor-pointer hidden">
+        🔄 同步讀取
+      </button>
+      <button id="cloudSettingsBtn" class="px-3 py-2 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-sm font-medium shadow-sm transition-colors cursor-pointer">
+        ☁️ 雲端設定
       </button>
 
       <!-- Export JSON -->
@@ -278,6 +289,57 @@
     <div>資料皆儲存於瀏覽器本地端 (LocalStorage)，可隨時匯出 JSON 備份。</div>
   </footer>
 
+  <!-- Cloud Settings Modal -->
+  <div id="cloudModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/45 backdrop-blur-[2px] p-4">
+    <div class="bg-white rounded-xl shadow-xl border border-slate-200 w-full max-w-lg overflow-hidden transform transition-all">
+      <div class="bg-[#a61c1c] text-white px-5 py-3.5 flex items-center justify-between">
+        <h2 class="font-bold text-base flex items-center gap-2">
+          <span>☁️</span> Google 試算表雲端同步設定
+        </h2>
+        <button id="closeCloudModalBtn" class="text-white/80 hover:text-white text-xl leading-none cursor-pointer">&times;</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div>
+          <label for="gasUrlInput" class="block text-xs font-semibold text-slate-700 mb-1.5">Google Apps Script Web App 網址：</label>
+          <input
+            id="gasUrlInput"
+            type="url"
+            placeholder="https://script.google.com/macros/s/.../exec"
+            class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-800 focus:outline-none focus:border-[#a61c1c] focus:ring-2 focus:ring-[#a61c1c]/15"
+          />
+          <p class="mt-1.5 text-xs text-slate-500">
+            設定後將儲存在此裝置的瀏覽器中；若要讓所有手機與電腦免設定自動連線，請直接將網址填入程式碼頂部的 <code class="bg-slate-100 px-1 py-0.5 rounded text-[#a61c1c]">DEFAULT_GAS_URL</code>。
+          </p>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-lg p-3 text-xs text-slate-600 space-y-1.5 leading-relaxed">
+          <p class="font-semibold text-slate-700">📌 簡易設定步驟：</p>
+          <ol class="list-decimal list-inside space-y-1">
+            <li>開啟 Google 試算表 → 擴充功能 → Apps Script。</li>
+            <li>貼上支援 <code class="bg-white px-1 border rounded">doGet(e)</code> 與 <code class="bg-white px-1 border rounded">doPost(e)</code> 的程式碼。</li>
+            <li>點擊「部署」→「新增部署作業」→ 類型選「網頁應用程式」。</li>
+            <li>執行身分選「我」，誰可以存取選「所有人」並複製產生的網址。</li>
+          </ol>
+        </div>
+
+        <div id="cloudTestResult" class="hidden text-xs px-3 py-2 rounded-lg"></div>
+      </div>
+      <div class="bg-slate-50 px-5 py-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
+        <button id="clearCloudUrlBtn" class="px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-200 text-sm font-medium transition-colors cursor-pointer">
+          清除本機設定
+        </button>
+        <div class="flex items-center gap-2">
+          <button id="testCloudBtn" class="px-3.5 py-1.5 rounded-lg border border-sky-300 bg-sky-50 hover:bg-sky-100 text-sky-800 text-sm font-medium cursor-pointer">
+            測試連線
+          </button>
+          <button id="saveCloudBtn" class="px-4 py-1.5 rounded-lg bg-[#a61c1c] hover:bg-[#8a1515] text-white text-sm font-medium shadow-sm cursor-pointer">
+            儲存並同步
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Note & Delete Modal -->
   <div id="noteModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/45 backdrop-blur-[2px] p-4">
     <div class="bg-white rounded-xl shadow-xl border border-slate-200 w-full max-w-md overflow-hidden transform transition-all">
@@ -330,10 +392,12 @@
   <script>
     /**
      * Annual Work Plan & Gantt Tracker
-     * Single-file application with LocalStorage persistence, drag-to-paint Gantt cells,
-     * dynamic completion %, category filtering, and JSON import/export.
+     * Single-file application with LocalStorage persistence, Google Apps Script Cloud Sync,
+     * drag-to-paint Gantt cells, dynamic completion %, category filtering, and JSON import/export.
      */
+    const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbyn_RE-Da0cB-3bDcriuKCUP5DIbKYjfOgDCVD1724NIR4lfD7sbIj3Y11rKQeu_kY7/exec"; // 部署到 GitHub Pages 前可在此填入您的 Google Apps Script Web App 網址
     const STORAGE_KEY = 'annual_work_plan_gantt_v1';
+    const GAS_URL_STORAGE_KEY = 'annual_work_plan_gas_url_v1';
 
     // Default realistic sample data matching the reference layout
     const DEFAULT_DATA = {
@@ -407,10 +471,22 @@
     const categoryFilter = document.getElementById('categoryFilter');
     const planTableBody = document.getElementById('planTableBody');
     const saveStatus = document.getElementById('saveStatus');
+    const cloudStatus = document.getElementById('cloudStatus');
+    const syncPullBtn = document.getElementById('syncPullBtn');
+    const cloudSettingsBtn = document.getElementById('cloudSettingsBtn');
     const addRowBtn = document.getElementById('addRowBtn');
     const exportBtn = document.getElementById('exportBtn');
     const importFileInput = document.getElementById('importFileInput');
     const resetSampleBtn = document.getElementById('resetSampleBtn');
+
+    // Cloud Modal Elements
+    const cloudModal = document.getElementById('cloudModal');
+    const gasUrlInput = document.getElementById('gasUrlInput');
+    const closeCloudModalBtn = document.getElementById('closeCloudModalBtn');
+    const clearCloudUrlBtn = document.getElementById('clearCloudUrlBtn');
+    const testCloudBtn = document.getElementById('testCloudBtn');
+    const saveCloudBtn = document.getElementById('saveCloudBtn');
+    const cloudTestResult = document.getElementById('cloudTestResult');
 
     // Modal Elements
     const noteModal = document.getElementById('noteModal');
@@ -425,6 +501,35 @@
     const cancelDeleteBtn = document.getElementById('cancelDeleteBtn');
     const toastEl = document.getElementById('toast');
 
+    // Cloud Sync State
+    let syncDebounceTimer = null;
+
+    // Get active GAS URL (localStorage override > DEFAULT_GAS_URL)
+    function getGasUrl() {
+      const customUrl = (localStorage.getItem(GAS_URL_STORAGE_KEY) || '').trim();
+      if (customUrl) return customUrl;
+      return (DEFAULT_GAS_URL || '').trim();
+    }
+
+    // Update Cloud Status Badge
+    function setCloudStatus(state, customText = '') {
+      const states = {
+        local: { cls: 'bg-slate-100 text-slate-600', text: '⚪ 僅本機儲存' },
+        syncing: { cls: 'bg-amber-100 text-amber-800', text: '🟡 同步中...' },
+        synced: { cls: 'bg-emerald-100 text-emerald-800', text: '🟢 已同步至雲端' },
+        error: { cls: 'bg-red-100 text-red-800', text: '🔴 同步失敗' }
+      };
+      const target = states[state] || states.local;
+      cloudStatus.className = `text-xs font-medium px-2.5 py-1 rounded-full flex items-center gap-1.5 transition-colors duration-300 ${target.cls}`;
+      cloudStatus.textContent = customText || target.text;
+
+      if (getGasUrl()) {
+        syncPullBtn.classList.remove('hidden');
+      } else {
+        syncPullBtn.classList.add('hidden');
+      }
+    }
+
     // Initialize Application
     function init() {
       loadFromStorage();
@@ -433,38 +538,103 @@
       updateCategoryFilterOptions();
       renderTable();
       bindEvents();
+
+      // If GAS URL is configured, automatically pull latest data from cloud
+      if (getGasUrl()) {
+        setCloudStatus('syncing', '🟡 連線讀取中...');
+        pullFromCloud(true);
+      } else {
+        setCloudStatus('local');
+      }
     }
 
     // Load data from LocalStorage
-    function loadFromStorage() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.items)) {
-            appState = parsed;
-            return;
-          }
-        }
-      } catch (e) {
-        console.error('Failed to load from localStorage:', e);
-      }
-      // Fallback to deep copy of default data
-      appState = JSON.parse(JSON.stringify(DEFAULT_DATA));
-      saveToStorage(false);
-    }
-
-    // Save data to LocalStorage
-    function saveToStorage(showIndicator = true) {
+    // Save data to LocalStorage and trigger debounced cloud upload
+    function saveToStorage(showIndicator = true, triggerCloudSync = true) {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
         if (showIndicator) {
           saveStatus.classList.remove('opacity-50');
           saveStatus.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span> 已自動儲存';
         }
+        if (triggerCloudSync && getGasUrl()) {
+          scheduleCloudPush();
+        }
       } catch (e) {
         console.error('Failed to save to localStorage:', e);
         showToast('儲存失敗：瀏覽器空間不足或受限');
+      }
+    }
+
+    // Debounced Cloud Push (1.2s)
+    function scheduleCloudPush() {
+      setCloudStatus('syncing', '🟡 等待上傳...');
+      clearTimeout(syncDebounceTimer);
+      syncDebounceTimer = setTimeout(() => {
+        pushToCloud();
+      }, 1200);
+    }
+
+    // Push full JSON state to GAS via POST (text/plain to avoid CORS preflight)
+    async function pushToCloud() {
+      const url = getGasUrl();
+      if (!url) {
+        setCloudStatus('local');
+        return;
+      }
+      setCloudStatus('syncing', '🟡 同步上傳中...');
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'text/plain;charset=utf-8'
+          },
+          body: JSON.stringify(appState)
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const result = await res.json();
+        if (result && result.status === 'error') {
+          throw new Error(result.message || 'GAS 回傳錯誤');
+        }
+        setCloudStatus('synced');
+      } catch (err) {
+        console.error('Cloud push failed:', err);
+        setCloudStatus('error');
+        showToast('雲端上傳失敗，資料已暫存於本機');
+      }
+    }
+
+    // Pull latest JSON state from GAS via GET
+    async function pullFromCloud(isSilent = false) {
+      const url = getGasUrl();
+      if (!url) {
+        setCloudStatus('local');
+        return;
+      }
+      setCloudStatus('syncing', '🟡 同步讀取中...');
+      try {
+        const res = await fetch(url, { method: 'GET' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+
+        if (data && Array.isArray(data.items) && data.items.length > 0) {
+          appState = data;
+          planTitleInput.value = appState.title || '年度工作計畫表';
+          printTitle.textContent = planTitleInput.value;
+          updateCategoryFilterOptions();
+          renderTable();
+          saveToStorage(false, false);
+          setCloudStatus('synced');
+          if (!isSilent) showToast('已從雲端同步最新資料');
+        } else {
+          // Cloud is empty; keep current local data and mark synced
+          setCloudStatus('synced');
+          if (!isSilent) showToast('雲端目前無資料，保留本機內容');
+        }
+      } catch (err) {
+        console.error('Cloud pull failed:', err);
+        setCloudStatus('error');
+        if (!isSilent) showToast('無法從雲端讀取資料，請檢查網址或權限');
       }
     }
 
@@ -855,6 +1025,71 @@
         renderTable();
         closeNoteModal();
         showToast('已刪除該工作項目');
+      });
+
+      // Cloud Settings & Sync Events
+      syncPullBtn.addEventListener('click', () => {
+        pullFromCloud(false);
+      });
+
+      cloudSettingsBtn.addEventListener('click', () => {
+        gasUrlInput.value = localStorage.getItem(GAS_URL_STORAGE_KEY) || DEFAULT_GAS_URL || '';
+        cloudTestResult.classList.add('hidden');
+        cloudModal.classList.remove('hidden');
+        cloudModal.classList.add('flex');
+      });
+
+      const closeCloudModal = () => {
+        cloudModal.classList.add('hidden');
+        cloudModal.classList.remove('flex');
+      };
+      closeCloudModalBtn.addEventListener('click', closeCloudModal);
+      cloudModal.addEventListener('click', (e) => {
+        if (e.target === cloudModal) closeCloudModal();
+      });
+
+      clearCloudUrlBtn.addEventListener('click', () => {
+        localStorage.removeItem(GAS_URL_STORAGE_KEY);
+        gasUrlInput.value = DEFAULT_GAS_URL || '';
+        cloudTestResult.classList.add('hidden');
+        setCloudStatus(getGasUrl() ? 'synced' : 'local');
+        showToast('已清除本機自訂雲端網址');
+      });
+
+      testCloudBtn.addEventListener('click', async () => {
+        const testUrl = gasUrlInput.value.trim();
+        if (!testUrl) {
+          cloudTestResult.className = 'text-xs px-3 py-2 rounded-lg bg-red-50 text-red-700 border border-red-200';
+          cloudTestResult.textContent = '請先輸入 Google Apps Script 網址';
+          cloudTestResult.classList.remove('hidden');
+          return;
+        }
+        cloudTestResult.className = 'text-xs px-3 py-2 rounded-lg bg-amber-50 text-amber-800 border border-amber-200';
+        cloudTestResult.textContent = '正在測試連線...';
+        cloudTestResult.classList.remove('hidden');
+        try {
+          const res = await fetch(testUrl, { method: 'GET' });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          await res.json();
+          cloudTestResult.className = 'text-xs px-3 py-2 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200';
+          cloudTestResult.textContent = '✅ 連線成功！可正常讀取雲端資料。';
+        } catch (err) {
+          cloudTestResult.className = 'text-xs px-3 py-2 rounded-lg bg-red-50 text-red-700 border border-red-200';
+          cloudTestResult.textContent = '❌ 連線失敗：請確認網址是否正確，且部署權限已設為「所有人」。';
+        }
+      });
+
+      saveCloudBtn.addEventListener('click', () => {
+        const newUrl = gasUrlInput.value.trim();
+        if (newUrl) {
+          localStorage.setItem(GAS_URL_STORAGE_KEY, newUrl);
+          closeCloudModal();
+          pullFromCloud(false);
+        } else {
+          localStorage.removeItem(GAS_URL_STORAGE_KEY);
+          closeCloudModal();
+          setCloudStatus(getGasUrl() ? 'synced' : 'local');
+        }
       });
     }
 
