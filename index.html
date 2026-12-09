@@ -1,1100 +1,1008 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-TW">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>年度工作計畫表 | Annual Work Plan & Gantt Tracker</title>
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Noto Sans TC & Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
-
+  <title>2027 年度工作計畫表</title>
   <style>
     :root {
-      --bg-sage: #dce8e2;
-      --header-crimson: #a61c1c;
-      --gantt-blue: #5b9bd5;
-      --gantt-green: #48b461;
-      --note-amber-bg: #ffe599;
-      --note-amber-border: #d6b656;
+      --header-red: #a81c1c;
+      --header-border: #d97777;
+      --bg-mint: #e8f0eb;
+      --planned-blue: #5b9bd5;
+      --actual-green: #4eb86e;
+      --note-yellow: #fde68a;
+      --note-yellow-border: #d97706;
+      --text-dark: #1f2937;
+      --border-gray: #cbd5e1;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: "Microsoft JhengHei", "PingFang TC", -apple-system, BlinkMacSystemFont, sans-serif;
     }
 
     body {
-      font-family: 'Noto Sans TC', 'Inter', sans-serif;
-      background-color: var(--bg-sage);
-      color: #1f2937;
       margin: 0;
-      padding: 0;
+      padding: 16px;
+      background-color: var(--bg-mint);
+      color: var(--text-dark);
     }
 
-    /* Custom Scrollbar for smooth horizontal scrolling on smaller screens */
-    .table-container::-webkit-scrollbar {
-      height: 10px;
-      width: 10px;
-    }
-    .table-container::-webkit-scrollbar-track {
-      background: #cfe0d7;
-      border-radius: 6px;
-    }
-    .table-container::-webkit-scrollbar-thumb {
-      background: #94b0a2;
-      border-radius: 6px;
-    }
-    .table-container::-webkit-scrollbar-thumb:hover {
-      background: #779687;
+    /* 頂部工具列 */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: #ffffff;
+      padding: 12px 18px;
+      border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+      margin-bottom: 14px;
     }
 
-    /* Sticky Crimson Table Header */
-    .gantt-table thead th {
-      background-color: var(--header-crimson);
-      color: #ffffff;
+    .title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .title-bar {
+      width: 6px;
+      height: 24px;
+      background-color: var(--header-red);
+      border-radius: 4px;
+    }
+
+    .title-group h1 {
+      margin: 0;
+      font-size: 20px;
       font-weight: 700;
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      position: sticky;
-      z-index: 20;
-    }
-    .gantt-table thead tr:first-child th {
-      top: 0;
-    }
-    .gantt-table thead tr:nth-child(2) th {
-      top: 38px; /* Matches height of first header row */
+      color: #111827;
     }
 
-    /* Table body cell borders and translucent row styling */
-    .gantt-table tbody tr {
-      background-color: rgba(255, 255, 255, 0.72);
-      transition: background-color 0.15s ease;
+    .badge {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
     }
-    .gantt-table tbody tr.item-group-alt {
-      background-color: rgba(243, 247, 245, 0.85);
+
+    .badge-save {
+      background: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
     }
-    .gantt-table tbody td {
+
+    .badge-cloud {
+      background: #f3f4f6;
+      color: #4b5563;
+      border: 1px solid #d1d5db;
+      cursor: pointer;
+    }
+
+    .badge-cloud.connected {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+    }
+
+    .badge-cloud.syncing {
+      background: #fef3c7;
+      color: #b45309;
+      border: 1px solid #fde68a;
+    }
+
+    .actions-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .filter-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #f8fafc;
       border: 1px solid #cbd5e1;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 13px;
+    }
+
+    .filter-box select {
+      border: none;
+      background: transparent;
+      font-size: 13px;
+      outline: none;
+      cursor: pointer;
+      color: #1f2937;
+    }
+
+    button {
+      padding: 7px 12px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    button:hover {
+      background: #f1f5f9;
+    }
+
+    .btn-primary {
+      background: var(--header-red);
+      color: #ffffff;
+      border-color: var(--header-red);
+    }
+
+    .btn-primary:hover {
+      background: #8b1515;
+    }
+
+    .btn-cloud {
+      background: #f0f9ff;
+      color: #0369a1;
+      border-color: #bae6fd;
+    }
+
+    .btn-cloud:hover {
+      background: #e0f2fe;
+    }
+
+    /* 表格容器 */
+    .table-wrapper {
+      background: #ffffff;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 1180px;
+      table-layout: fixed;
+    }
+
+    th, td {
+      border: 1px solid var(--border-gray);
+      padding: 6px;
       vertical-align: middle;
     }
 
-    /* Gantt Month Cells */
+    thead th {
+      background-color: var(--header-red);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 14px;
+      text-align: center;
+      border-color: var(--header-border);
+      padding: 8px 4px;
+    }
+
+    .month-th {
+      font-size: 12px;
+      padding: 5px 2px;
+    }
+
+    /* 欄位寬度 */
+    .col-cat { width: 95px; }
+    .col-plan { width: 230px; }
+    .col-type { width: 46px; }
+    .col-month { width: 28px; }
+    .col-pct { width: 78px; }
+    .col-effect { width: 250px; }
+    .col-note { width: 78px; }
+
+    /* 輸入框樣式 */
+    .cell-input, .cell-textarea {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      padding: 6px 8px;
+      font-size: 13px;
+      color: #1e293b;
+      background: #ffffff;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .cell-input:focus, .cell-textarea:focus {
+      border-color: var(--header-red);
+      box-shadow: 0 0 0 2px rgba(168, 28, 28, 0.12);
+    }
+
+    .cell-textarea {
+      resize: vertical;
+      min-height: 52px;
+      line-height: 1.4;
+    }
+
+    .row-type-label {
+      text-align: center;
+      font-size: 12px;
+      color: #475569;
+      background: #f8fafc;
+      font-weight: 600;
+      user-select: none;
+    }
+
+    /* 甘特圖儲存格 */
     .gantt-cell {
-      width: 34px;
-      min-width: 34px;
-      height: 28px;
       cursor: pointer;
       user-select: none;
-      -webkit-user-select: none;
-      transition: background-color 0.1s ease, transform 0.08s ease;
+      padding: 0;
+      height: 30px;
+      background-color: #ffffff;
+      transition: background-color 0.08s ease;
     }
+
     .gantt-cell:hover {
-      filter: brightness(0.95);
-    }
-    .gantt-cell.planned-active {
-      background-color: var(--gantt-blue) !important;
-    }
-    .gantt-cell.actual-active {
-      background-color: var(--gantt-green) !important;
+      box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.18);
     }
 
-    /* Form Inputs inside Table */
-    .cell-input {
-      width: 100%;
-      background-color: #ffffff;
-      border: 1px solid #cbd5e1;
-      border-radius: 0.375rem;
-      padding: 0.35rem 0.5rem;
-      font-size: 0.875rem;
+    .gantt-cell.planned.active {
+      background-color: var(--planned-blue);
+    }
+
+    .gantt-cell.actual.active {
+      background-color: var(--actual-green);
+    }
+
+    /* 完成率 */
+    .pct-cell {
+      text-align: center;
+    }
+
+    .pct-text {
+      font-weight: 700;
+      font-size: 13px;
+      margin-bottom: 5px;
       color: #1e293b;
-      transition: border-color 0.15s, box-shadow 0.15s;
-    }
-    .cell-input:focus {
-      outline: none;
-      border-color: var(--header-crimson);
-      box-shadow: 0 0 0 2px rgba(166, 28, 28, 0.15);
     }
 
-    /* Note Button States */
-    .btn-note-empty {
-      background-color: #ffffff;
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--header-red);
+      border-radius: 999px;
+      transition: width 0.2s ease;
+    }
+
+    /* 備註按鈕 */
+    .note-cell {
+      text-align: center;
+    }
+
+    .btn-note {
+      padding: 5px 8px;
+      font-size: 12px;
+      background: #ffffff;
       border: 1px solid #cbd5e1;
-      color: #475569;
-    }
-    .btn-note-empty:hover {
-      background-color: #f8fafc;
-      border-color: #94a3b8;
-    }
-    .btn-note-active {
-      background-color: var(--note-amber-bg);
-      border: 1px solid var(--note-amber-border);
-      color: #78350f;
-      font-weight: 600;
-    }
-    .btn-note-active:hover {
-      filter: brightness(0.97);
+      border-radius: 5px;
+      width: 100%;
     }
 
-    /* Print Styles */
-    @media print {
-      body {
-        background-color: #ffffff !important;
-        -webkit-print-color-adjust: exact !important;
-        print-color-adjust: exact !important;
-      }
-      .no-print {
-        display: none !important;
-      }
-      .table-container {
-        overflow: visible !important;
-        max-height: none !important;
-        box-shadow: none !important;
-      }
-      .gantt-table thead th {
-        position: static !important;
-      }
-      .cell-input {
-        border: none !important;
-        background: transparent !important;
-        resize: none !important;
-      }
+    .btn-note.has-note {
+      background: var(--note-yellow);
+      border-color: var(--note-yellow-border);
+      color: #92400e;
+    }
+
+    /* 底部圖例 */
+    .footer-legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      font-size: 12px;
+      color: #475569;
+      gap: 10px;
+    }
+
+    .legend-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .color-box {
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    /* 彈窗 Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: #ffffff;
+      border-radius: 10px;
+      width: 100%;
+      max-width: 500px;
+      padding: 20px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.18);
+    }
+
+    .modal h2 {
+      margin: 0 0 12px 0;
+      font-size: 17px;
+      color: #111827;
+    }
+
+    .modal p {
+      margin: 0 0 10px 0;
+      font-size: 13px;
+      color: #475569;
+      line-height: 1.5;
+    }
+
+    .modal textarea, .modal input[type="text"] {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 10px;
+      font-size: 14px;
+      outline: none;
+      margin-bottom: 14px;
+    }
+
+    .modal textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-danger {
+      color: #dc2626;
+      border-color: #fecaca;
+      background: #fef2f2;
+    }
+
+    .btn-danger:hover {
+      background: #fee2e2;
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col p-2 sm:p-4 md:p-6">
+<body>
 
-  <!-- Top Control Bar -->
-  <header class="no-print bg-white/90 backdrop-blur-sm rounded-xl shadow-sm border border-emerald-900/10 p-3 sm:p-4 mb-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-    <!-- Left: Editable Title & Auto-save Indicator -->
-    <div class="flex flex-wrap items-center gap-3">
-      <div class="flex items-center gap-2">
-        <span class="w-3 h-8 rounded-full bg-[#a61c1c] inline-block"></span>
-        <input
-          id="planTitleInput"
-          type="text"
-          value="2027 年度工作計畫表"
-          aria-label="計畫標題"
-          class="text-lg sm:text-xl font-bold text-slate-800 bg-transparent border-b-2 border-transparent hover:border-slate-300 focus:border-[#a61c1c] focus:outline-none px-1 py-0.5 transition-colors w-64 sm:w-72"
-        />
-      </div>
-      <span id="saveStatus" class="text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 flex items-center gap-1.5 transition-opacity duration-300">
-        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-        已自動儲存
-      </span>
-      <span id="cloudStatus" class="text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 flex items-center gap-1.5 transition-colors duration-300">
-        ⚪ 僅本機儲存
-      </span>
+  <!-- 頂部工具列 -->
+  <div class="toolbar">
+    <div class="title-group">
+      <div class="title-bar"></div>
+      <h1>2027 年度工作計畫表</h1>
+      <span id="saveStatus" class="badge badge-save">● 已自動儲存</span>
+      <span id="cloudStatus" class="badge badge-cloud" onclick="openCloudModal()" title="點擊設定雲端同步">☁️ 僅本機儲存</span>
     </div>
 
-    <!-- Right: Filter & Action Buttons -->
-    <div class="flex flex-wrap items-center gap-2">
-      <!-- Category Filter -->
-      <div class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5">
-        <label for="categoryFilter" class="text-xs font-medium text-slate-500 whitespace-nowrap">篩選類別：</label>
-        <select id="categoryFilter" class="text-sm font-medium text-slate-700 bg-transparent focus:outline-none cursor-pointer">
+    <div class="actions-group">
+      <div class="filter-box">
+        <span>篩選類別：</span>
+        <select id="categoryFilter" onchange="renderTable()">
           <option value="ALL">全部類別</option>
         </select>
       </div>
-
-      <!-- Add Row -->
-      <button id="addRowBtn" class="px-3.5 py-2 rounded-lg bg-[#a61c1c] hover:bg-[#8a1515] text-white text-sm font-medium shadow-sm transition-colors flex items-center gap-1.5 cursor-pointer">
-        <span>＋</span> 新增項目
-      </button>
-
-      <!-- Cloud Sync & Settings -->
-      <button id="syncPullBtn" class="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium shadow-sm transition-colors cursor-pointer hidden">
-        🔄 同步讀取
-      </button>
-      <button id="cloudSettingsBtn" class="px-3 py-2 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-sm font-medium shadow-sm transition-colors cursor-pointer">
-        ☁️ 雲端設定
-      </button>
-
-      <!-- Export JSON -->
-      <button id="exportBtn" class="px-3 py-2 rounded-lg bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-sm font-medium shadow-sm transition-colors cursor-pointer">
-        匯出資料 (JSON)
-      </button>
-
-      <!-- Import JSON -->
-      <label for="importFileInput" class="px-3 py-2 rounded-lg bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-sm font-medium shadow-sm transition-colors cursor-pointer">
-        匯入資料 (JSON)
-        <input id="importFileInput" type="file" accept=".json,application/json" class="hidden" />
-      </label>
-
-      <!-- Reset Sample -->
-      <button id="resetSampleBtn" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-sm font-medium transition-colors cursor-pointer">
-        重設範例
-      </button>
+      <button class="btn-primary" onclick="addNewRow()">＋ 新增項目</button>
+      <button class="btn-cloud" onclick="openCloudModal()">☁️ 雲端設定</button>
+      <button onclick="exportJSON()">匯出資料 (JSON)</button>
+      <button onclick="document.getElementById('importFile').click()">匯入資料 (JSON)</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)" />
+      <button onclick="resetToSample()">重設範例</button>
     </div>
-  </header>
-
-  <!-- Print-only Title -->
-  <div class="hidden print:block mb-3">
-    <h1 id="printTitle" class="text-2xl font-bold text-slate-900">2027 年度工作計畫表</h1>
   </div>
 
-  <!-- Main Table Container -->
-  <main class="flex-1 bg-white/60 backdrop-blur-sm rounded-xl shadow-md border border-emerald-900/15 overflow-hidden flex flex-col">
-    <div class="table-container overflow-x-auto overflow-y-auto max-h-[calc(100vh-170px)]">
-      <table class="gantt-table w-full border-collapse text-sm min-w-[1180px]">
-        <thead>
-          <!-- Header Row 1 -->
-          <tr class="h-[38px]">
-            <th rowspan="2" class="w-28 px-2 py-1.5 text-center">類別</th>
-            <th rowspan="2" class="w-64 px-3 py-1.5 text-center">工作計畫內容</th>
-            <th rowspan="2" class="w-14 px-1 py-1.5 text-center"></th>
-            <th colspan="3" class="px-1 py-1.5 text-center">Q1</th>
-            <th colspan="3" class="px-1 py-1.5 text-center">Q2</th>
-            <th colspan="3" class="px-1 py-1.5 text-center">Q3</th>
-            <th colspan="3" class="px-1 py-1.5 text-center">Q4</th>
-            <th rowspan="2" class="w-24 px-2 py-1.5 text-center">完成%</th>
-            <th rowspan="2" class="min-w-[220px] px-3 py-1.5 text-center">預計成效</th>
-            <th rowspan="2" class="w-24 px-2 py-1.5 text-center">備註</th>
-          </tr>
-          <!-- Header Row 2 -->
-          <tr class="h-[34px]">
-            <th class="w-[34px] text-center text-xs">1月</th>
-            <th class="w-[34px] text-center text-xs">2月</th>
-            <th class="w-[34px] text-center text-xs">3月</th>
-            <th class="w-[34px] text-center text-xs">4月</th>
-            <th class="w-[34px] text-center text-xs">5月</th>
-            <th class="w-[34px] text-center text-xs">6月</th>
-            <th class="w-[34px] text-center text-xs">7月</th>
-            <th class="w-[34px] text-center text-xs">8月</th>
-            <th class="w-[34px] text-center text-xs">9月</th>
-            <th class="w-[34px] text-center text-xs">10月</th>
-            <th class="w-[34px] text-center text-xs">11月</th>
-            <th class="w-[34px] text-center text-xs">12月</th>
-          </tr>
-        </thead>
-        <tbody id="planTableBody">
-          <!-- Rows will be dynamically rendered here -->
-        </tbody>
-      </table>
+  <!-- 主表格 -->
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th class="col-cat" rowspan="2">類別</th>
+          <th class="col-plan" rowspan="2">工作計畫內容</th>
+          <th class="col-type" rowspan="2"></th>
+          <th colspan="3">Q1</th>
+          <th colspan="3">Q2</th>
+          <th colspan="3">Q3</th>
+          <th colspan="3">Q4</th>
+          <th class="col-pct" rowspan="2">完成%</th>
+          <th class="col-effect" rowspan="2">預計成效</th>
+          <th class="col-note" rowspan="2">備註</th>
+        </tr>
+        <tr>
+          <th class="col-month month-th">1月</th>
+          <th class="col-month month-th">2月</th>
+          <th class="col-month month-th">3月</th>
+          <th class="col-month month-th">4月</th>
+          <th class="col-month month-th">5月</th>
+          <th class="col-month month-th">6月</th>
+          <th class="col-month month-th">7月</th>
+          <th class="col-month month-th">8月</th>
+          <th class="col-month month-th">9月</th>
+          <th class="col-month month-th">10月</th>
+          <th class="col-month month-th">11月</th>
+          <th class="col-month month-th">12月</th>
+        </tr>
+      </thead>
+      <tbody id="planBody"></tbody>
+    </table>
+  </div>
+
+  <!-- 底部圖例 -->
+  <div class="footer-legend">
+    <div class="legend-items">
+      <div class="legend-item"><span class="color-box" style="background: var(--planned-blue);"></span> 預計時程（點擊或拖曳塗色）</div>
+      <div class="legend-item"><span class="color-box" style="background: var(--actual-green);"></span> 實際執行（點擊或拖曳塗色）</div>
+      <div class="legend-item"><span class="color-box" style="background: var(--note-yellow); border: 1px solid var(--note-yellow-border);"></span> 已有備註內容</div>
     </div>
-  </main>
+    <div>資料自動儲存於本機瀏覽器，設定雲端網址後可跨手機、電腦同步。</div>
+  </div>
 
-  <!-- Footer Legend -->
-  <footer class="no-print mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 px-1">
-    <div class="flex flex-wrap items-center gap-4">
-      <span class="flex items-center gap-1.5">
-        <span class="w-4 h-4 rounded bg-[#5b9bd5] inline-block border border-slate-300"></span>
-        預計時程（點擊或拖曳塗色）
-      </span>
-      <span class="flex items-center gap-1.5">
-        <span class="w-4 h-4 rounded bg-[#48b461] inline-block border border-slate-300"></span>
-        實際執行（點擊或拖曳塗色）
-      </span>
-      <span class="flex items-center gap-1.5">
-        <span class="w-4 h-4 rounded bg-[#ffe599] border border-[#d6b656] inline-block"></span>
-        已有備註內容
-      </span>
-    </div>
-    <div>資料皆儲存於瀏覽器本地端 (LocalStorage)，可隨時匯出 JSON 備份。</div>
-  </footer>
-
-  <!-- Cloud Settings Modal -->
-  <div id="cloudModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/45 backdrop-blur-[2px] p-4">
-    <div class="bg-white rounded-xl shadow-xl border border-slate-200 w-full max-w-lg overflow-hidden transform transition-all">
-      <div class="bg-[#a61c1c] text-white px-5 py-3.5 flex items-center justify-between">
-        <h2 class="font-bold text-base flex items-center gap-2">
-          <span>☁️</span> Google 試算表雲端同步設定
-        </h2>
-        <button id="closeCloudModalBtn" class="text-white/80 hover:text-white text-xl leading-none cursor-pointer">&times;</button>
-      </div>
-      <div class="p-5 space-y-4">
-        <div>
-          <label for="gasUrlInput" class="block text-xs font-semibold text-slate-700 mb-1.5">Google Apps Script Web App 網址：</label>
-          <input
-            id="gasUrlInput"
-            type="url"
-            placeholder="https://script.google.com/macros/s/.../exec"
-            class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-800 focus:outline-none focus:border-[#a61c1c] focus:ring-2 focus:ring-[#a61c1c]/15"
-          />
-          <p class="mt-1.5 text-xs text-slate-500">
-            設定後將儲存在此裝置的瀏覽器中；若要讓所有手機與電腦免設定自動連線，請直接將網址填入程式碼頂部的 <code class="bg-slate-100 px-1 py-0.5 rounded text-[#a61c1c]">DEFAULT_GAS_URL</code>。
-          </p>
-        </div>
-
-        <div class="bg-slate-50 border border-slate-200 rounded-lg p-3 text-xs text-slate-600 space-y-1.5 leading-relaxed">
-          <p class="font-semibold text-slate-700">📌 簡易設定步驟：</p>
-          <ol class="list-decimal list-inside space-y-1">
-            <li>開啟 Google 試算表 → 擴充功能 → Apps Script。</li>
-            <li>貼上支援 <code class="bg-white px-1 border rounded">doGet(e)</code> 與 <code class="bg-white px-1 border rounded">doPost(e)</code> 的程式碼。</li>
-            <li>點擊「部署」→「新增部署作業」→ 類型選「網頁應用程式」。</li>
-            <li>執行身分選「我」，誰可以存取選「所有人」並複製產生的網址。</li>
-          </ol>
-        </div>
-
-        <div id="cloudTestResult" class="hidden text-xs px-3 py-2 rounded-lg"></div>
-      </div>
-      <div class="bg-slate-50 px-5 py-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
-        <button id="clearCloudUrlBtn" class="px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-200 text-sm font-medium transition-colors cursor-pointer">
-          清除本機設定
-        </button>
-        <div class="flex items-center gap-2">
-          <button id="testCloudBtn" class="px-3.5 py-1.5 rounded-lg border border-sky-300 bg-sky-50 hover:bg-sky-100 text-sky-800 text-sm font-medium cursor-pointer">
-            測試連線
-          </button>
-          <button id="saveCloudBtn" class="px-4 py-1.5 rounded-lg bg-[#a61c1c] hover:bg-[#8a1515] text-white text-sm font-medium shadow-sm cursor-pointer">
-            儲存並同步
-          </button>
+  <!-- 備註彈窗 -->
+  <div id="noteModal" class="modal-backdrop">
+    <div class="modal">
+      <h2 id="noteModalTitle">編輯備註</h2>
+      <textarea id="noteTextarea" placeholder="請輸入備註事項..."></textarea>
+      <div class="modal-actions">
+        <button class="btn-danger" onclick="deleteCurrentRow()">🗑️ 刪除此項目</button>
+        <div style="display:flex; gap:8px;">
+          <button onclick="closeNoteModal()">取消</button>
+          <button class="btn-primary" onclick="saveNote()">儲存備註</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Note & Delete Modal -->
-  <div id="noteModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/45 backdrop-blur-[2px] p-4">
-    <div class="bg-white rounded-xl shadow-xl border border-slate-200 w-full max-w-md overflow-hidden transform transition-all">
-      <div class="bg-[#a61c1c] text-white px-5 py-3.5 flex items-center justify-between">
-        <h2 class="font-bold text-base flex items-center gap-2">
-          <span>📝</span> 編輯備註與項目設定
-        </h2>
-        <button id="closeModalBtn" class="text-white/80 hover:text-white text-xl leading-none cursor-pointer">&times;</button>
-      </div>
-      <div class="p-5 space-y-4">
-        <div>
-          <p id="modalItemTitle" class="text-sm font-semibold text-slate-700 mb-2 truncate"></p>
-          <label for="modalNoteTextarea" class="block text-xs font-medium text-slate-500 mb-1">備註內容：</label>
-          <textarea
-            id="modalNoteTextarea"
-            rows="5"
-            placeholder="請輸入備註說明、異常原因或追蹤事項..."
-            class="w-full rounded-lg border border-slate-300 p-3 text-sm text-slate-800 focus:outline-none focus:border-[#a61c1c] focus:ring-2 focus:ring-[#a61c1c]/15"
-          ></textarea>
-        </div>
-
-        <!-- Inline Delete Confirmation Area -->
-        <div id="deleteConfirmBox" class="hidden bg-red-50 border border-red-200 rounded-lg p-3 text-sm text-red-800 flex items-center justify-between gap-2">
-          <span>確定要刪除此工作項目嗎？</span>
-          <div class="flex items-center gap-2">
-            <button id="confirmDeleteBtn" class="px-3 py-1 rounded bg-red-600 hover:bg-red-700 text-white text-xs font-semibold cursor-pointer">確定刪除</button>
-            <button id="cancelDeleteBtn" class="px-2.5 py-1 rounded bg-white border border-slate-300 text-slate-600 text-xs hover:bg-slate-50 cursor-pointer">取消</button>
-          </div>
-        </div>
-      </div>
-      <div class="bg-slate-50 px-5 py-3 border-t border-slate-200 flex items-center justify-between">
-        <button id="triggerDeleteBtn" class="px-3 py-1.5 rounded-lg text-red-600 hover:bg-red-50 text-sm font-medium transition-colors cursor-pointer">
-          刪除項目
-        </button>
-        <div class="flex items-center gap-2">
-          <button id="cancelModalBtn" class="px-4 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-medium cursor-pointer">
-            取消
-          </button>
-          <button id="saveModalBtn" class="px-4 py-1.5 rounded-lg bg-[#a61c1c] hover:bg-[#8a1515] text-white text-sm font-medium shadow-sm cursor-pointer">
-            儲存備註
-          </button>
+  <!-- 雲端設定彈窗 -->
+  <div id="cloudModal" class="modal-backdrop">
+    <div class="modal">
+      <h2>☁️ Google 試算表雲端同步設定</h2>
+      <p>貼上您的 Google Apps Script 網頁應用程式網址（結尾為 <code>/exec</code>），設定後修改計畫會自動上傳同步。</p>
+      <input type="text" id="gasUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
+      <div class="modal-actions">
+        <button class="btn-danger" onclick="clearCloudUrl()">改回僅本機</button>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button onclick="closeCloudModal()">關閉</button>
+          <button onclick="syncFromCloud(true)">立即從雲端讀取</button>
+          <button class="btn-primary" onclick="saveCloudUrl()">儲存並上傳</button>
         </div>
       </div>
     </div>
   </div>
-
-  <!-- Toast Notification (Replaces alert/confirm) -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-800 text-white text-sm px-4 py-2.5 rounded-lg shadow-lg transition-opacity duration-300"></div>
 
   <script>
-    /**
-     * Annual Work Plan & Gantt Tracker
-     * Single-file application with LocalStorage persistence, Google Apps Script Cloud Sync,
-     * drag-to-paint Gantt cells, dynamic completion %, category filtering, and JSON import/export.
-     */
-    const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbyn_RE-Da0cB-3bDcriuKCUP5DIbKYjfOgDCVD1724NIR4lfD7sbIj3Y11rKQeu_kY7/exec"; // 部署到 GitHub Pages 前可在此填入您的 Google Apps Script Web App 網址
-    const STORAGE_KEY = 'annual_work_plan_gantt_v1';
-    const GAS_URL_STORAGE_KEY = 'annual_work_plan_gas_url_v1';
+    // ==========================================
+    // 1. 雲端同步預設網址（部署到 GitHub 前可填入您的 /exec 網址）
+    // ==========================================
+    const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbyn_RE-Da0cB-3bDcriuKCUP5DIbKYjfOgDCVD1724NIR4lfD7sbIj3Y11rKQeu_kY7/exec";
 
-    // Default realistic sample data matching the reference layout
-    const DEFAULT_DATA = {
-      title: '2027 年度工作計畫表',
-      items: [
-        {
-          id: 'item-1',
-          category: '財務',
-          content: '營業稅申報',
-          planned: [true, false, true, false, true, false, true, false, true, false, true, false],
-          actual:  [true, false, true, false, true, false, true, false, true, false, true, false],
-          outcome: '1. 完成每月申報，無交查異常\n2. 準時完成各期營業稅申報作業',
-          note: ''
-        },
-        {
-          id: 'item-2',
-          category: '財務/學習',
-          content: '薪資、股東、營所稅申報',
-          planned: [true, false, true, false, true, false, false, false, true, false, false, true],
-          actual:  [true, false, true, false, true, false, false, false, true, false, false, false],
-          outcome: '完成1月薪資申報、3月股東申報、5月營所稅申報、9月暫繳申報、12月試算營所稅納稅金額給財務長',
-          note: '12月營所稅試算預計於12/20前完成初稿並呈報財務長覆核。'
-        },
-        {
-          id: 'item-3',
-          category: '財務',
-          content: '應收、付帳款(包含工程)',
-          planned: [true, true, true, true, true, true, true, true, true, true, true, true],
-          actual:  [true, true, true, true, true, true, true, true, true, true, true, false],
-          outcome: '完成每月應收付帳，無錯誤',
-          note: ''
-        },
-        {
-          id: 'item-4',
-          category: '管理',
-          content: '2F倉庫整理',
-          planned: [true, true, true, true, true, true, true, true, true, true, true, true],
-          actual:  [true, true, true, true, true, true, true, true, true, true, true, false],
-          outcome: '完成過期憑證與資料銷毀，交給清潔人員協助清運',
-          note: ''
-        },
-        {
-          id: 'item-5',
-          category: '管理',
-          content: '天心SOP撰寫',
-          planned: [false, false, false, true, true, true, false, false, false, false, true, false],
-          actual:  [false, false, false, true, true, true, false, false, false, false, true, false],
-          outcome: '完成系統操作標準作業流程文件並進行內部教育訓練',
-          note: ''
-        }
-      ]
-    };
+    const STORAGE_KEY = "annual_plan_data_2027_v1";
+    const GAS_URL_KEY = "annual_plan_gas_url_v1";
 
-    // Application State
-    let appState = {
-      title: DEFAULT_DATA.title,
-      items: []
-    };
-    let currentFilter = 'ALL';
-    let activeModalItemId = null;
+    // 預設範例資料
+    const SAMPLE_DATA = [
+      {
+        id: "item-1",
+        category: "財務",
+        title: "營業稅申報",
+        planned: [1,0,1,0,1,0,1,0,1,0,1,0],
+        actual:  [1,0,1,0,1,0,1,0,1,0,1,0],
+        effect: "1. 完成每月申報，無交查異常完成1月薪資申報",
+        note: ""
+      },
+      {
+        id: "item-2",
+        category: "財務/學習",
+        title: "薪資、股東、營所稅申報",
+        planned: [1,0,1,0,1,0,0,0,1,0,0,1],
+        actual:  [1,0,1,0,1,0,0,0,1,0,0,0],
+        effect: "完成1月薪資申報、3月股東申報、5月營所稅申報、9月暫繳申報、12月試算營所稅納稅金額給財務長",
+        note: "記得提前跟會計師確認 12 月試算數字"
+      },
+      {
+        id: "item-3",
+        category: "財務",
+        title: "2F倉庫整理",
+        planned: [1,1,1,1,1,1,1,1,1,1,1,1],
+        actual:  [1,1,1,1,1,1,1,1,1,1,1,0],
+        effect: "完成過期資料銷毀、定期盤點與料架歸位",
+        note: ""
+      },
+      {
+        id: "item-4",
+        category: "管理",
+        title: "天心SOP",
+        planned: [0,0,0,1,1,1,0,0,0,0,1,0],
+        actual:  [0,0,0,1,1,1,0,0,0,0,1,0],
+        effect: "整理各部門常用流程並建立標準作業書",
+        note: ""
+      }
+    ];
 
-    // Drag-to-paint state
+    let plans = [];
+    let currentNoteRowId = null;
+    let cloudSyncTimer = null;
+
+    // 拖曳塗色狀態
     let isDragging = false;
-    let dragMode = null; // 'planned' or 'actual'
-    let dragTargetState = true; // true = paint, false = erase
-    let dragItemId = null;
+    let dragRowId = null;
+    let dragType = null; // 'planned' | 'actual'
+    let dragTargetVal = 0;
 
-    // DOM Elements
-    const planTitleInput = document.getElementById('planTitleInput');
-    const printTitle = document.getElementById('printTitle');
-    const categoryFilter = document.getElementById('categoryFilter');
-    const planTableBody = document.getElementById('planTableBody');
-    const saveStatus = document.getElementById('saveStatus');
-    const cloudStatus = document.getElementById('cloudStatus');
-    const syncPullBtn = document.getElementById('syncPullBtn');
-    const cloudSettingsBtn = document.getElementById('cloudSettingsBtn');
-    const addRowBtn = document.getElementById('addRowBtn');
-    const exportBtn = document.getElementById('exportBtn');
-    const importFileInput = document.getElementById('importFileInput');
-    const resetSampleBtn = document.getElementById('resetSampleBtn');
-
-    // Cloud Modal Elements
-    const cloudModal = document.getElementById('cloudModal');
-    const gasUrlInput = document.getElementById('gasUrlInput');
-    const closeCloudModalBtn = document.getElementById('closeCloudModalBtn');
-    const clearCloudUrlBtn = document.getElementById('clearCloudUrlBtn');
-    const testCloudBtn = document.getElementById('testCloudBtn');
-    const saveCloudBtn = document.getElementById('saveCloudBtn');
-    const cloudTestResult = document.getElementById('cloudTestResult');
-
-    // Modal Elements
-    const noteModal = document.getElementById('noteModal');
-    const modalItemTitle = document.getElementById('modalItemTitle');
-    const modalNoteTextarea = document.getElementById('modalNoteTextarea');
-    const closeModalBtn = document.getElementById('closeModalBtn');
-    const cancelModalBtn = document.getElementById('cancelModalBtn');
-    const saveModalBtn = document.getElementById('saveModalBtn');
-    const triggerDeleteBtn = document.getElementById('triggerDeleteBtn');
-    const deleteConfirmBox = document.getElementById('deleteConfirmBox');
-    const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
-    const cancelDeleteBtn = document.getElementById('cancelDeleteBtn');
-    const toastEl = document.getElementById('toast');
-
-    // Cloud Sync State
-    let syncDebounceTimer = null;
-
-    // Get active GAS URL (localStorage override > DEFAULT_GAS_URL)
+    // 取得目前使用的 GAS 網址
     function getGasUrl() {
-      const customUrl = (localStorage.getItem(GAS_URL_STORAGE_KEY) || '').trim();
-      if (customUrl) return customUrl;
-      return (DEFAULT_GAS_URL || '').trim();
+      const saved = localStorage.getItem(GAS_URL_KEY);
+      if (saved && saved.trim()) return saved.trim();
+      return DEFAULT_GAS_URL.trim();
     }
 
-    // Update Cloud Status Badge
-    function setCloudStatus(state, customText = '') {
-      const states = {
-        local: { cls: 'bg-slate-100 text-slate-600', text: '⚪ 僅本機儲存' },
-        syncing: { cls: 'bg-amber-100 text-amber-800', text: '🟡 同步中...' },
-        synced: { cls: 'bg-emerald-100 text-emerald-800', text: '🟢 已同步至雲端' },
-        error: { cls: 'bg-red-100 text-red-800', text: '🔴 同步失敗' }
-      };
-      const target = states[state] || states.local;
-      cloudStatus.className = `text-xs font-medium px-2.5 py-1 rounded-full flex items-center gap-1.5 transition-colors duration-300 ${target.cls}`;
-      cloudStatus.textContent = customText || target.text;
-
-      if (getGasUrl()) {
-        syncPullBtn.classList.remove('hidden');
-      } else {
-        syncPullBtn.classList.add('hidden');
-      }
-    }
-
-    // Initialize Application
-    function init() {
-      loadFromStorage();
-      planTitleInput.value = appState.title;
-      printTitle.textContent = appState.title;
-      updateCategoryFilterOptions();
-      renderTable();
-      bindEvents();
-
-      // If GAS URL is configured, automatically pull latest data from cloud
-      if (getGasUrl()) {
-        setCloudStatus('syncing', '🟡 連線讀取中...');
-        pullFromCloud(true);
-      } else {
-        setCloudStatus('local');
-      }
-    }
-
-    // Load data from LocalStorage
-    // Save data to LocalStorage and trigger debounced cloud upload
-    function saveToStorage(showIndicator = true, triggerCloudSync = true) {
+    // 載入本機資料（含防呆保護）
+    function loadFromStorage() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-        if (showIndicator) {
-          saveStatus.classList.remove('opacity-50');
-          saveStatus.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span> 已自動儲存';
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          plans = JSON.parse(JSON.stringify(SAMPLE_DATA));
+          return;
         }
-        if (triggerCloudSync && getGasUrl()) {
-          scheduleCloudPush();
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          plans = parsed;
+        } else {
+          plans = JSON.parse(JSON.stringify(SAMPLE_DATA));
         }
       } catch (e) {
-        console.error('Failed to save to localStorage:', e);
-        showToast('儲存失敗：瀏覽器空間不足或受限');
+        console.warn("本機快取異常，已載入預設範例", e);
+        plans = JSON.parse(JSON.stringify(SAMPLE_DATA));
       }
     }
 
-    // Debounced Cloud Push (1.2s)
-    function scheduleCloudPush() {
-      setCloudStatus('syncing', '🟡 等待上傳...');
-      clearTimeout(syncDebounceTimer);
-      syncDebounceTimer = setTimeout(() => {
-        pushToCloud();
+    // 儲存至本機並排程雲端上傳
+    function saveToStorage(triggerCloud = true) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(plans));
+      const saveEl = document.getElementById("saveStatus");
+      saveEl.textContent = "● 已自動儲存";
+
+      if (triggerCloud && getGasUrl()) {
+        scheduleCloudUpload();
+      }
+    }
+
+    // 更新雲端狀態標籤
+    function updateCloudBadge(state, text) {
+      const el = document.getElementById("cloudStatus");
+      el.className = "badge badge-cloud";
+      if (state === "connected") el.classList.add("connected");
+      if (state === "syncing") el.classList.add("syncing");
+      el.textContent = text;
+    }
+
+    // 防抖排程上傳 (1.2秒)
+    function scheduleCloudUpload() {
+      updateCloudBadge("syncing", "☁️ 準備同步...");
+      clearTimeout(cloudSyncTimer);
+      cloudSyncTimer = setTimeout(() => {
+        uploadToCloud();
       }, 1200);
     }
 
-    // Push full JSON state to GAS via POST (text/plain to avoid CORS preflight)
-    async function pushToCloud() {
+    // 上傳至 Google Apps Script
+    async function uploadToCloud() {
       const url = getGasUrl();
-      if (!url) {
-        setCloudStatus('local');
-        return;
-      }
-      setCloudStatus('syncing', '🟡 同步上傳中...');
+      if (!url) return;
+
+      updateCloudBadge("syncing", "☁️ 同步上傳中...");
       try {
         const res = await fetch(url, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'text/plain;charset=utf-8'
-          },
-          body: JSON.stringify(appState)
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(plans)
         });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const result = await res.json();
-        if (result && result.status === 'error') {
-          throw new Error(result.message || 'GAS 回傳錯誤');
-        }
-        setCloudStatus('synced');
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        updateCloudBadge("connected", "☁️ 雲端已同步");
       } catch (err) {
-        console.error('Cloud push failed:', err);
-        setCloudStatus('error');
-        showToast('雲端上傳失敗，資料已暫存於本機');
+        console.error("雲端上傳失敗:", err);
+        updateCloudBadge("error", "☁️ 同步失敗（已存本機）");
       }
     }
 
-    // Pull latest JSON state from GAS via GET
-    async function pullFromCloud(isSilent = false) {
+    // 從 Google Apps Script 讀取
+    async function syncFromCloud(showAlert = false) {
       const url = getGasUrl();
       if (!url) {
-        setCloudStatus('local');
+        updateCloudBadge("local", "☁️ 僅本機儲存");
         return;
       }
-      setCloudStatus('syncing', '🟡 同步讀取中...');
+
+      updateCloudBadge("syncing", "☁️ 讀取雲端中...");
       try {
-        const res = await fetch(url, { method: 'GET' });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("HTTP " + res.status);
         const data = await res.json();
 
-        if (data && Array.isArray(data.items) && data.items.length > 0) {
-          appState = data;
-          planTitleInput.value = appState.title || '年度工作計畫表';
-          printTitle.textContent = planTitleInput.value;
-          updateCategoryFilterOptions();
+        if (Array.isArray(data) && data.length > 0) {
+          plans = data;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(plans));
           renderTable();
-          saveToStorage(false, false);
-          setCloudStatus('synced');
-          if (!isSilent) showToast('已從雲端同步最新資料');
+          updateCloudBadge("connected", "☁️ 雲端已連線");
+          if (showAlert) alert("已成功從雲端載入最新計畫！");
         } else {
-          // Cloud is empty; keep current local data and mark synced
-          setCloudStatus('synced');
-          if (!isSilent) showToast('雲端目前無資料，保留本機內容');
+          // 若雲端試算表目前是空的，保留本機資料並提示
+          updateCloudBadge("connected", "☁️ 雲端尚無資料");
+          if (showAlert) alert("雲端目前是空的，請先按「儲存並上傳」將目前資料寫入雲端。");
         }
       } catch (err) {
-        console.error('Cloud pull failed:', err);
-        setCloudStatus('error');
-        if (!isSilent) showToast('無法從雲端讀取資料，請檢查網址或權限');
+        console.error("讀取雲端失敗:", err);
+        updateCloudBadge("error", "☁️ 雲端連線失敗");
+        if (showAlert) alert("讀取雲端失敗，請檢查網址是否正確或權限是否設為「所有人」。");
       }
     }
 
-    // Show subtle toast message
-    let toastTimer = null;
-    function showToast(msg) {
-      toastEl.textContent = msg;
-      toastEl.classList.remove('hidden');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toastEl.classList.add('hidden');
-      }, 2800);
+    // 計算完成率
+    function calcCompletion(planned, actual) {
+      const pCount = planned.reduce((sum, v) => sum + (v ? 1 : 0), 0);
+      const aCount = actual.reduce((sum, v) => sum + (v ? 1 : 0), 0);
+      if (pCount === 0) return 0;
+      return Math.round((aCount / pCount) * 100);
     }
 
-    // Calculate completion percentage: (actual / planned) * 100
-    function calculateCompletion(item) {
-      const plannedCount = item.planned.filter(Boolean).length;
-      if (plannedCount === 0) return 0;
-      const actualCount = item.actual.filter(Boolean).length;
-      return Math.round((actualCount / plannedCount) * 100);
-    }
+    // 更新類別篩選選單
+    function updateCategoryFilter() {
+      const select = document.getElementById("categoryFilter");
+      const currentVal = select.value;
+      const cats = Array.from(new Set(plans.map(p => (p.category || "").trim()).filter(Boolean)));
 
-    // Populate Category Filter Dropdown dynamically
-    function updateCategoryFilterOptions() {
-      const categories = new Set();
-      appState.items.forEach(item => {
-        const cat = (item.category || '').trim();
-        if (cat) categories.add(cat);
+      select.innerHTML = `<option value="ALL">全部類別</option>`;
+      cats.forEach(c => {
+        const opt = document.createElement("option");
+        opt.value = c;
+        opt.textContent = c;
+        select.appendChild(opt);
       });
 
-      const previousValue = currentFilter;
-      categoryFilter.innerHTML = '<option value="ALL">全部類別</option>';
-      Array.from(categories).sort().forEach(cat => {
-        const opt = document.createElement('option');
-        opt.value = cat;
-        opt.textContent = cat;
-        categoryFilter.appendChild(opt);
-      });
-
-      if (previousValue === 'ALL' || categories.has(previousValue)) {
-        categoryFilter.value = previousValue;
+      if (cats.includes(currentVal)) {
+        select.value = currentVal;
       } else {
-        categoryFilter.value = 'ALL';
-        currentFilter = 'ALL';
+        select.value = "ALL";
       }
     }
 
-    // Render the entire table body
+    // 渲染主表格
     function renderTable() {
-      planTableBody.innerHTML = '';
+      updateCategoryFilter();
+      const filterCat = document.getElementById("categoryFilter").value;
+      const tbody = document.getElementById("planBody");
+      tbody.innerHTML = "";
 
-      const filteredItems = appState.items.filter(item => {
-        if (currentFilter === 'ALL') return true;
-        return (item.category || '').trim() === currentFilter;
-      });
+      const visiblePlans = filterCat === "ALL"
+        ? plans
+        : plans.filter(p => (p.category || "").trim() === filterCat);
 
-      if (filteredItems.length === 0) {
-        const emptyRow = document.createElement('tr');
-        emptyRow.innerHTML = `
-          <td colspan="18" class="text-center py-10 text-slate-500 bg-white/80">
-            目前沒有符合條件的工作計畫項目，請點擊右上角「＋ 新增項目」。
-          </td>
-        `;
-        planTableBody.appendChild(emptyRow);
-        return;
-      }
+      visiblePlans.forEach(item => {
+        const pct = calcCompletion(item.planned, item.actual);
+        const barWidth = Math.min(pct, 100);
+        const hasNote = item.note && item.note.trim().length > 0;
 
-      filteredItems.forEach((item, index) => {
-        const isAlt = index % 2 === 1;
-        const pct = calculateCompletion(item);
-        const hasNote = Boolean(item.note && item.note.trim().length > 0);
-
-        // Sub-row 1: Main info (rowspan=2) + 預計 + 12 Planned cells + 完成%/成效/備註 (rowspan=2)
-        const tr1 = document.createElement('tr');
-        if (isAlt) tr1.classList.add('item-group-alt');
-        tr1.dataset.id = item.id;
+        // 上列：預計
+        const trTop = document.createElement("tr");
 
         // 類別
-        const tdCategory = document.createElement('td');
-        tdCategory.rowSpan = 2;
-        tdCategory.className = 'p-1.5 text-center';
-        const catInput = document.createElement('input');
-        catInput.type = 'text';
-        catInput.className = 'cell-input text-center font-medium';
-        catInput.value = item.category;
-        catInput.placeholder = '類別';
-        catInput.addEventListener('input', (e) => {
+        const tdCat = document.createElement("td");
+        tdCat.rowSpan = 2;
+        const inputCat = document.createElement("input");
+        inputCat.type = "text";
+        inputCat.className = "cell-input";
+        inputCat.value = item.category || "";
+        inputCat.placeholder = "類別";
+        inputCat.onchange = (e) => {
           item.category = e.target.value;
           saveToStorage();
-        });
-        catInput.addEventListener('blur', () => {
-          updateCategoryFilterOptions();
-        });
-        tdCategory.appendChild(catInput);
-        tr1.appendChild(tdCategory);
+          updateCategoryFilter();
+        };
+        tdCat.appendChild(inputCat);
+        trTop.appendChild(tdCat);
 
         // 工作計畫內容
-        const tdContent = document.createElement('td');
-        tdContent.rowSpan = 2;
-        tdContent.className = 'p-1.5';
-        const contentTextarea = document.createElement('textarea');
-        contentTextarea.rows = 2;
-        contentTextarea.className = 'cell-input resize-y min-h-[54px]';
-        contentTextarea.value = item.content;
-        contentTextarea.placeholder = '輸入工作計畫內容...';
-        contentTextarea.addEventListener('input', (e) => {
-          item.content = e.target.value;
+        const tdTitle = document.createElement("td");
+        tdTitle.rowSpan = 2;
+        const txtTitle = document.createElement("textarea");
+        txtTitle.className = "cell-textarea";
+        txtTitle.value = item.title || "";
+        txtTitle.placeholder = "輸入工作計畫內容...";
+        txtTitle.oninput = (e) => {
+          item.title = e.target.value;
           saveToStorage();
-        });
-        tdContent.appendChild(contentTextarea);
-        tr1.appendChild(tdContent);
+        };
+        tdTitle.appendChild(txtTitle);
+        trTop.appendChild(tdTitle);
 
-        // 預計 label
-        const tdPlannedLabel = document.createElement('td');
-        tdPlannedLabel.className = 'px-1.5 py-1 text-center text-xs font-semibold text-slate-600 whitespace-nowrap';
-        tdPlannedLabel.textContent = '預計';
-        tr1.appendChild(tdPlannedLabel);
+        // 預計標籤
+        const tdTypeTop = document.createElement("td");
+        tdTypeTop.className = "row-type-label";
+        tdTypeTop.textContent = "預計";
+        trTop.appendChild(tdTypeTop);
 
-        // 12 Planned Gantt Cells
+        // 預計 12 個月格子
         for (let m = 0; m < 12; m++) {
-          const td = createGanttCell(item, 'planned', m);
-          tr1.appendChild(td);
+          const td = createGanttCell(item, "planned", m);
+          trTop.appendChild(td);
         }
 
-        // 完成% (rowspan=2)
-        const tdPct = document.createElement('td');
+        // 完成%
+        const tdPct = document.createElement("td");
         tdPct.rowSpan = 2;
-        tdPct.className = 'px-2 py-1.5 text-center';
+        tdPct.className = "pct-cell";
         tdPct.innerHTML = `
-          <div class="flex flex-col items-center justify-center gap-1.5">
-            <span id="pct-text-${item.id}" class="text-sm font-bold text-slate-800">${pct}%</span>
-            <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
-              <div id="pct-bar-${item.id}" class="h-full bg-[#a61c1c] rounded-full transition-all duration-200" style="width: ${Math.min(pct, 100)}%"></div>
-            </div>
+          <div class="pct-text" id="pct-text-${item.id}">${pct}%</div>
+          <div class="progress-track">
+            <div class="progress-fill" id="pct-bar-${item.id}" style="width: ${barWidth}%;"></div>
           </div>
         `;
-        tr1.appendChild(tdPct);
+        trTop.appendChild(tdPct);
 
-        // 預計成效 (rowspan=2)
-        const tdOutcome = document.createElement('td');
-        tdOutcome.rowSpan = 2;
-        tdOutcome.className = 'p-1.5';
-        const outcomeTextarea = document.createElement('textarea');
-        outcomeTextarea.rows = 2;
-        outcomeTextarea.className = 'cell-input resize-y min-h-[54px] text-xs leading-relaxed';
-        outcomeTextarea.value = item.outcome;
-        outcomeTextarea.placeholder = '輸入預計達成之成效...';
-        outcomeTextarea.addEventListener('input', (e) => {
-          item.outcome = e.target.value;
+        // 預計成效
+        const tdEffect = document.createElement("td");
+        tdEffect.rowSpan = 2;
+        const txtEffect = document.createElement("textarea");
+        txtEffect.className = "cell-textarea";
+        txtEffect.value = item.effect || "";
+        txtEffect.placeholder = "輸入預計成效...";
+        txtEffect.oninput = (e) => {
+          item.effect = e.target.value;
           saveToStorage();
-        });
-        tdOutcome.appendChild(outcomeTextarea);
-        tr1.appendChild(tdOutcome);
+        };
+        tdEffect.appendChild(txtEffect);
+        trTop.appendChild(tdEffect);
 
-        // 備註按鈕 (rowspan=2)
-        const tdNote = document.createElement('td');
+        // 備註按鈕
+        const tdNote = document.createElement("td");
         tdNote.rowSpan = 2;
-        tdNote.className = 'p-1.5 text-center';
-        const noteBtn = document.createElement('button');
-        noteBtn.type = 'button';
-        noteBtn.className = `px-2.5 py-1.5 rounded-lg text-xs transition-all cursor-pointer inline-flex items-center gap-1 ${hasNote ? 'btn-note-active' : 'btn-note-empty'}`;
-        noteBtn.innerHTML = `<span>📝</span> 備註`;
-        noteBtn.title = hasNote ? item.note : '點擊新增備註';
-        noteBtn.addEventListener('click', () => openNoteModal(item.id));
-        tdNote.appendChild(noteBtn);
-        tr1.appendChild(tdNote);
+        tdNote.className = "note-cell";
+        const btnNote = document.createElement("button");
+        btnNote.className = "btn-note" + (hasNote ? " has-note" : "");
+        btnNote.textContent = "📝 備註";
+        btnNote.onclick = () => openNoteModal(item.id);
+        tdNote.appendChild(btnNote);
+        trTop.appendChild(tdNote);
 
-        // Sub-row 2: 實際 + 12 Actual cells
-        const tr2 = document.createElement('tr');
-        if (isAlt) tr2.classList.add('item-group-alt');
-        tr2.dataset.id = item.id;
+        tbody.appendChild(trTop);
 
-        const tdActualLabel = document.createElement('td');
-        tdActualLabel.className = 'px-1.5 py-1 text-center text-xs font-semibold text-slate-600 whitespace-nowrap';
-        tdActualLabel.textContent = '實際';
-        tr2.appendChild(tdActualLabel);
+        // 下列：實際
+        const trBottom = document.createElement("tr");
+        const tdTypeBottom = document.createElement("td");
+        tdTypeBottom.className = "row-type-label";
+        tdTypeBottom.textContent = "實際";
+        trBottom.appendChild(tdTypeBottom);
 
         for (let m = 0; m < 12; m++) {
-          const td = createGanttCell(item, 'actual', m);
-          tr2.appendChild(td);
+          const td = createGanttCell(item, "actual", m);
+          trBottom.appendChild(td);
         }
 
-        planTableBody.appendChild(tr1);
-        planTableBody.appendChild(tr2);
+        tbody.appendChild(trBottom);
       });
     }
 
-    // Create a single clickable & draggable Gantt cell
-    function createGanttCell(item, type, monthIndex) {
-      const td = document.createElement('td');
-      const isActive = item[type][monthIndex];
-      td.className = `gantt-cell ${isActive ? (type === 'planned' ? 'planned-active' : 'actual-active') : ''}`;
-      td.dataset.itemId = item.id;
-      td.dataset.type = type;
-      td.dataset.month = monthIndex;
+    // 建立甘特圖單一月份儲存格（支援點擊與拖曳）
+    function createGanttCell(item, type, monthIdx) {
+      const td = document.createElement("td");
+      td.className = `gantt-cell ${type}` + (item[type][monthIdx] ? " active" : "");
 
-      // Mouse down starts drag-painting
-      td.addEventListener('mousedown', (e) => {
+      td.addEventListener("mousedown", (e) => {
         e.preventDefault();
         isDragging = true;
-        dragMode = type;
-        dragItemId = item.id;
-        dragTargetState = !item[type][monthIndex];
-        setGanttCellState(item, type, monthIndex, dragTargetState, td);
+        dragRowId = item.id;
+        dragType = type;
+        dragTargetVal = item[type][monthIdx] ? 0 : 1;
+        applyGanttChange(item, type, monthIdx, td, dragTargetVal);
       });
 
-      // Mouse enter continues drag-painting within the same row & type
-      td.addEventListener('mouseenter', () => {
-        if (isDragging && dragItemId === item.id && dragMode === type) {
-          setGanttCellState(item, type, monthIndex, dragTargetState, td);
+      td.addEventListener("mouseenter", () => {
+        if (!isDragging) return;
+        if (dragRowId === item.id && dragType === type) {
+          applyGanttChange(item, type, monthIdx, td, dragTargetVal);
         }
       });
 
       return td;
     }
 
-    // Update cell state, DOM class, completion %, and save
-    function setGanttCellState(item, type, monthIndex, state, tdElement) {
-      if (item[type][monthIndex] === state) return;
-      item[type][monthIndex] = state;
-
-      const activeClass = type === 'planned' ? 'planned-active' : 'actual-active';
-      if (state) {
-        tdElement.classList.add(activeClass);
+    function applyGanttChange(item, type, monthIdx, td, val) {
+      item[type][monthIdx] = val;
+      if (val) {
+        td.classList.add("active");
       } else {
-        tdElement.classList.remove(activeClass);
+        td.classList.remove("active");
       }
 
-      // Update completion % UI
-      const pct = calculateCompletion(item);
-      const pctText = document.getElementById(`pct-text-${item.id}`);
-      const pctBar = document.getElementById(`pct-bar-${item.id}`);
-      if (pctText) pctText.textContent = `${pct}%`;
-      if (pctBar) pctBar.style.width = `${Math.min(pct, 100)}%`;
+      const pct = calcCompletion(item.planned, item.actual);
+      const pctTextEl = document.getElementById(`pct-text-${item.id}`);
+      const pctBarEl = document.getElementById(`pct-bar-${item.id}`);
+      if (pctTextEl) pctTextEl.textContent = `${pct}%`;
+      if (pctBarEl) pctBarEl.style.width = `${Math.min(pct, 100)}%`;
 
       saveToStorage();
     }
 
-    // Open Note Modal
-    function openNoteModal(itemId) {
-      const item = appState.items.find(i => i.id === itemId);
+    document.addEventListener("mouseup", () => {
+      isDragging = false;
+      dragRowId = null;
+      dragType = null;
+    });
+
+    // 新增項目
+    function addNewRow() {
+      const filterCat = document.getElementById("categoryFilter").value;
+      const newItem = {
+        id: "item-" + Date.now(),
+        category: filterCat === "ALL" ? "" : filterCat,
+        title: "",
+        planned: [0,0,0,0,0,0,0,0,0,0,0,0],
+        actual:  [0,0,0,0,0,0,0,0,0,0,0,0],
+        effect: "",
+        note: ""
+      };
+      plans.push(newItem);
+      saveToStorage();
+      renderTable();
+    }
+
+    // 備註彈窗操作
+    function openNoteModal(id) {
+      const item = plans.find(p => p.id === id);
       if (!item) return;
-
-      activeModalItemId = itemId;
-      modalItemTitle.textContent = `項目：${item.content || '(未命名項目)'}`;
-      modalNoteTextarea.value = item.note || '';
-      deleteConfirmBox.classList.add('hidden');
-      noteModal.classList.remove('hidden');
-      noteModal.classList.add('flex');
-      modalNoteTextarea.focus();
+      currentNoteRowId = id;
+      document.getElementById("noteModalTitle").textContent = `備註：${item.title || "未命名項目"}`;
+      document.getElementById("noteTextarea").value = item.note || "";
+      document.getElementById("noteModal").classList.add("open");
     }
 
-    // Close Note Modal
     function closeNoteModal() {
-      noteModal.classList.add('hidden');
-      noteModal.classList.remove('flex');
-      activeModalItemId = null;
+      document.getElementById("noteModal").classList.remove("open");
+      currentNoteRowId = null;
     }
 
-    // Bind Global & Toolbar Events
-    function bindEvents() {
-      // Stop drag-painting on mouseup anywhere
-      window.addEventListener('mouseup', () => {
-        isDragging = false;
-        dragMode = null;
-        dragItemId = null;
-      });
-
-      // Editable Plan Title
-      planTitleInput.addEventListener('input', (e) => {
-        appState.title = e.target.value;
-        printTitle.textContent = appState.title;
+    function saveNote() {
+      const item = plans.find(p => p.id === currentNoteRowId);
+      if (item) {
+        item.note = document.getElementById("noteTextarea").value;
         saveToStorage();
-      });
-
-      // Category Filter
-      categoryFilter.addEventListener('change', (e) => {
-        currentFilter = e.target.value;
         renderTable();
-      });
+      }
+      closeNoteModal();
+    }
 
-      // Add New Row
-      addRowBtn.addEventListener('click', () => {
-        const newItem = {
-          id: 'item-' + Date.now(),
-          category: currentFilter !== 'ALL' ? currentFilter : '一般',
-          content: '',
-          planned: Array(12).fill(false),
-          actual: Array(12).fill(false),
-          outcome: '',
-          note: ''
-        };
-        appState.items.push(newItem);
-        updateCategoryFilterOptions();
-        renderTable();
-        saveToStorage();
-        showToast('已新增工作項目');
-      });
+    function deleteCurrentRow() {
+      if (!currentNoteRowId) return;
+      if (!confirm("確定要刪除這個工作計畫項目嗎？")) return;
+      plans = plans.filter(p => p.id !== currentNoteRowId);
+      saveToStorage();
+      closeNoteModal();
+      renderTable();
+    }
 
-      // Export JSON
-      exportBtn.addEventListener('click', () => {
-        const dataStr = JSON.stringify(appState, null, 2);
-        const blob = new Blob([dataStr], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `${appState.title || '年度工作計畫表'}.json`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        showToast('已匯出 JSON 備份檔案');
-      });
+    // 雲端設定彈窗操作
+    function openCloudModal() {
+      document.getElementById("gasUrlInput").value = getGasUrl();
+      document.getElementById("cloudModal").classList.add("open");
+    }
 
-      // Import JSON
-      importFileInput.addEventListener('change', (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
+    function closeCloudModal() {
+      document.getElementById("cloudModal").classList.remove("open");
+    }
 
-        const reader = new FileReader();
-        reader.onload = (event) => {
-          try {
-            const parsed = JSON.parse(event.target.result);
-            if (parsed && Array.isArray(parsed.items)) {
-              appState = parsed;
-              planTitleInput.value = appState.title || '年度工作計畫表';
-              printTitle.textContent = planTitleInput.value;
-              currentFilter = 'ALL';
-              updateCategoryFilterOptions();
-              renderTable();
-              saveToStorage();
-              showToast('成功匯入計畫資料');
-            } else {
-              showToast('匯入失敗：JSON 格式不正確');
-            }
-          } catch (err) {
-            showToast('匯入失敗：無法解析檔案');
-          }
-          importFileInput.value = '';
-        };
-        reader.readAsText(file);
-      });
+    function saveCloudUrl() {
+      const url = document.getElementById("gasUrlInput").value.trim();
+      if (!url) {
+        alert("請輸入有效的 Google Apps Script 網址！");
+        return;
+      }
+      localStorage.setItem(GAS_URL_KEY, url);
+      closeCloudModal();
+      uploadToCloud();
+    }
 
-      // Reset to Sample Data
-      resetSampleBtn.addEventListener('click', () => {
-        appState = JSON.parse(JSON.stringify(DEFAULT_DATA));
-        planTitleInput.value = appState.title;
-        printTitle.textContent = appState.title;
-        currentFilter = 'ALL';
-        updateCategoryFilterOptions();
-        renderTable();
-        saveToStorage();
-        showToast('已重設為預設範例資料');
-      });
+    function clearCloudUrl() {
+      localStorage.removeItem(GAS_URL_KEY);
+      document.getElementById("gasUrlInput").value = "";
+      updateCloudBadge("local", "☁️ 僅本機儲存");
+      closeCloudModal();
+    }
 
-      // Modal Events
-      closeModalBtn.addEventListener('click', closeNoteModal);
-      cancelModalBtn.addEventListener('click', closeNoteModal);
-      noteModal.addEventListener('click', (e) => {
-        if (e.target === noteModal) closeNoteModal();
-      });
+    // 匯出 / 匯入 / 重設
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(plans, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `2027_年度工作計畫_${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
 
-      saveModalBtn.addEventListener('click', () => {
-        if (!activeModalItemId) return;
-        const item = appState.items.find(i => i.id === activeModalItemId);
-        if (item) {
-          item.note = modalNoteTextarea.value.trim();
+    function importJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (!Array.isArray(imported)) throw new Error("格式不正確");
+          plans = imported;
           saveToStorage();
           renderTable();
-          showToast('已儲存備註');
-        }
-        closeNoteModal();
-      });
-
-      triggerDeleteBtn.addEventListener('click', () => {
-        deleteConfirmBox.classList.remove('hidden');
-      });
-
-      cancelDeleteBtn.addEventListener('click', () => {
-        deleteConfirmBox.classList.add('hidden');
-      });
-
-      confirmDeleteBtn.addEventListener('click', () => {
-        if (!activeModalItemId) return;
-        appState.items = appState.items.filter(i => i.id !== activeModalItemId);
-        saveToStorage();
-        updateCategoryFilterOptions();
-        renderTable();
-        closeNoteModal();
-        showToast('已刪除該工作項目');
-      });
-
-      // Cloud Settings & Sync Events
-      syncPullBtn.addEventListener('click', () => {
-        pullFromCloud(false);
-      });
-
-      cloudSettingsBtn.addEventListener('click', () => {
-        gasUrlInput.value = localStorage.getItem(GAS_URL_STORAGE_KEY) || DEFAULT_GAS_URL || '';
-        cloudTestResult.classList.add('hidden');
-        cloudModal.classList.remove('hidden');
-        cloudModal.classList.add('flex');
-      });
-
-      const closeCloudModal = () => {
-        cloudModal.classList.add('hidden');
-        cloudModal.classList.remove('flex');
-      };
-      closeCloudModalBtn.addEventListener('click', closeCloudModal);
-      cloudModal.addEventListener('click', (e) => {
-        if (e.target === cloudModal) closeCloudModal();
-      });
-
-      clearCloudUrlBtn.addEventListener('click', () => {
-        localStorage.removeItem(GAS_URL_STORAGE_KEY);
-        gasUrlInput.value = DEFAULT_GAS_URL || '';
-        cloudTestResult.classList.add('hidden');
-        setCloudStatus(getGasUrl() ? 'synced' : 'local');
-        showToast('已清除本機自訂雲端網址');
-      });
-
-      testCloudBtn.addEventListener('click', async () => {
-        const testUrl = gasUrlInput.value.trim();
-        if (!testUrl) {
-          cloudTestResult.className = 'text-xs px-3 py-2 rounded-lg bg-red-50 text-red-700 border border-red-200';
-          cloudTestResult.textContent = '請先輸入 Google Apps Script 網址';
-          cloudTestResult.classList.remove('hidden');
-          return;
-        }
-        cloudTestResult.className = 'text-xs px-3 py-2 rounded-lg bg-amber-50 text-amber-800 border border-amber-200';
-        cloudTestResult.textContent = '正在測試連線...';
-        cloudTestResult.classList.remove('hidden');
-        try {
-          const res = await fetch(testUrl, { method: 'GET' });
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          await res.json();
-          cloudTestResult.className = 'text-xs px-3 py-2 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200';
-          cloudTestResult.textContent = '✅ 連線成功！可正常讀取雲端資料。';
+          alert("匯入成功！");
         } catch (err) {
-          cloudTestResult.className = 'text-xs px-3 py-2 rounded-lg bg-red-50 text-red-700 border border-red-200';
-          cloudTestResult.textContent = '❌ 連線失敗：請確認網址是否正確，且部署權限已設為「所有人」。';
+          alert("匯入失敗，請確認檔案為正確的 JSON 備份檔。");
         }
-      });
-
-      saveCloudBtn.addEventListener('click', () => {
-        const newUrl = gasUrlInput.value.trim();
-        if (newUrl) {
-          localStorage.setItem(GAS_URL_STORAGE_KEY, newUrl);
-          closeCloudModal();
-          pullFromCloud(false);
-        } else {
-          localStorage.removeItem(GAS_URL_STORAGE_KEY);
-          closeCloudModal();
-          setCloudStatus(getGasUrl() ? 'synced' : 'local');
-        }
-      });
+      };
+      reader.readAsText(file);
+      event.target.value = "";
     }
 
-    // Start App
-    document.addEventListener('DOMContentLoaded', init);
+    function resetToSample() {
+      if (!confirm("確定要重設為預設範例嗎？目前的計畫內容將會被覆蓋。")) return;
+      plans = JSON.parse(JSON.stringify(SAMPLE_DATA));
+      saveToStorage();
+      renderTable();
+    }
+
+    // 初始化
+    function init() {
+      loadFromStorage();
+      renderTable();
+      if (getGasUrl()) {
+        syncFromCloud(false);
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", init);
   </script>
 </body>
 </html>
