@@ -411,10 +411,72 @@
     .btn-danger:hover {
       background: #fee2e2;
     }
+    /* 密碼鎖定畫面 */
+    #authOverlay {
+      position: fixed;
+      inset: 0;
+      background: var(--bg-mint);
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    #authOverlay.hidden {
+      display: none;
+    }
+    .auth-box {
+      background: #ffffff;
+      padding: 28px 24px;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+      width: 100%;
+      max-width: 360px;
+      text-align: center;
+    }
+    .auth-box h2 {
+      margin: 0 0 8px 0;
+      color: var(--header-red);
+      font-size: 20px;
+    }
+    .auth-box p {
+      margin: 0 0 18px 0;
+      font-size: 13px;
+      color: #64748b;
+    }
+    .auth-box input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 15px;
+      margin-bottom: 12px;
+      text-align: center;
+      outline: none;
+    }
+    .auth-box input:focus {
+      border-color: var(--header-red);
+    }
+    .auth-error {
+      color: #dc2626;
+      font-size: 12px;
+      margin-top: 8px;
+      min-height: 18px;
+    }
   </style>
 </head>
 <body>
-
+  <!-- 密碼鎖定遮罩 -->
+  <div id="authOverlay">
+    <div class="auth-box">
+      <h2>🔒 年度計畫鎖定中</h2>
+      <p>請輸入密碼以檢視或編輯內容</p>
+      <input type="password" id="authPasswordInput" placeholder="請輸入密碼" onkeydown="if(event.key==='Enter') checkAuth()" />
+      <button class="btn-primary" style="width:100%; padding:10px;" onclick="checkAuth()">解鎖進入</button>
+      <div id="authErrorMsg" class="auth-error"></div>
+    </div>
+  </div>
+  
   <!-- 頂部工具列 -->
   <div class="toolbar">
     <div class="title-group">
@@ -522,7 +584,23 @@
     // 1. 雲端同步預設網址（部署到 GitHub 前可填入您的 /exec 網址）
     // ==========================================
     const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbyn_RE-Da0cB-3bDcriuKCUP5DIbKYjfOgDCVD1724NIR4lfD7sbIj3Y11rKQeu_kY7/exec";
+    // 頁面密碼設定（請自行修改引號內的密碼）
+    const PAGE_PASSWORD = "891212";
 
+    function checkAuth() {
+      const input = document.getElementById("authPasswordInput").value;
+      const errEl = document.getElementById("authErrorMsg");
+      if (input === PAGE_PASSWORD) {
+        sessionStorage.setItem("plan_unlocked", "true");
+        document.getElementById("authOverlay").classList.add("hidden");
+        errEl.textContent = "";
+      } else {
+        errEl.textContent = "密碼錯誤，請重新輸入";
+        document.getElementById("authPasswordInput").value = "";
+        document.getElementById("authPasswordInput").focus();
+      }
+    }
+    
     const STORAGE_KEY = "annual_plan_data_2027_v1";
     const GAS_URL_KEY = "annual_plan_gas_url_v1";
 
@@ -994,7 +1072,9 @@
     }
 
     // 初始化
-    function init() {
+    function init() {if (sessionStorage.getItem("plan_unlocked") === "true") {
+        document.getElementById("authOverlay").classList.add("hidden");
+      }
       loadFromStorage();
       renderTable();
       if (getGasUrl()) {
