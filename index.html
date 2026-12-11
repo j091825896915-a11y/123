@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>2027 年度工作計畫表</title>
+  <title>年度工作計畫表</title>
   <style>
     :root {
       --header-red: #a81c1c;
@@ -463,6 +463,64 @@
       margin-top: 8px;
       min-height: 18px;
     }
+
+    /* ==========================================
+       調整區：字體放大、甘特圖縮小、可拖曳列、年份可改
+       ========================================== */
+    body { font-size: 16px; }
+    .title-group h1 { font-size: 26px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .year-input {
+      width: 5.2ch; font-size: 26px; font-weight: 700; color: #111827;
+      border: 1px dashed transparent; border-radius: 6px; background: transparent;
+      padding: 0 4px; text-align: center; outline: none; -moz-appearance: textfield;
+    }
+    .year-input::-webkit-outer-spin-button, .year-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .year-input:hover { border-color: #cbd5e1; background: #f8fafc; }
+    .year-input:focus { border-color: var(--header-red); background: #fff; }
+    .year-nav {
+      padding: 0 8px; font-size: 22px; line-height: 1.2; font-weight: 700;
+      border-radius: 6px; color: var(--header-red); border-color: #e5e7eb;
+    }
+    .badge { font-size: 14px; }
+    .filter-box, .filter-box select { font-size: 15px; }
+    button { font-size: 15px; padding: 8px 14px; }
+
+    table { min-width: 1340px; }
+    .col-handle { width: 30px; }
+    .col-cat { width: 110px; }
+    .col-plan { width: auto; }
+    .col-type { width: 50px; }
+    .col-month { width: 34px; }
+    .col-pct { width: 84px; }
+    .col-effect { width: auto; }
+    .col-note { width: 92px; }
+
+    thead th { font-size: 16px; }
+    .month-th { font-size: 13px; padding: 5px 0; }
+    .cell-input, .cell-textarea { font-size: 16px; }
+    .cell-textarea { min-height: 64px; line-height: 1.5; overflow-y: auto; }
+    .row-type-label { font-size: 14px; }
+    .gantt-cell { height: 28px; }
+    .pct-text { font-size: 15px; }
+    .btn-note { font-size: 14px; padding: 6px 8px; }
+    .footer-legend { font-size: 14px; }
+    .modal h2 { font-size: 20px; }
+    .modal p { font-size: 15px; }
+    .modal textarea, .modal input[type="text"] { font-size: 16px; }
+
+    /* 拖曳把手與排序提示 */
+    .handle-cell {
+      background: #f8fafc; color: #94a3b8; text-align: center; padding: 0;
+      font-size: 18px; letter-spacing: -2px; cursor: grab; user-select: none;
+      touch-action: none;
+    }
+    .handle-cell:hover { color: var(--header-red); background: #fef2f2; }
+    body.row-dragging, body.row-dragging * { cursor: grabbing !important; user-select: none; }
+    tr.dragging > td { opacity: 0.4; }
+    tr.drop-before > td { box-shadow: inset 0 4px 0 var(--header-red); }
+    tr.drop-after > td { box-shadow: inset 0 -4px 0 var(--header-red); }
+    tr.drop-after-top > td[rowspan] { box-shadow: inset 0 -4px 0 var(--header-red); }
+    .empty-hint { text-align: center; color: #64748b; padding: 28px !important; font-size: 16px; }
   </style>
 </head>
 <body>
@@ -481,7 +539,12 @@
   <div class="toolbar">
     <div class="title-group">
       <div class="title-bar"></div>
-      <h1>2027 年度工作計畫表</h1>
+      <h1>
+        <button class="year-nav" onclick="changeYear(-1)" title="上一年">‹</button>
+        <input type="number" id="yearInput" class="year-input" min="2000" max="2100" title="點擊可直接修改年份" onchange="setYear(this.value)" />
+        <button class="year-nav" onclick="changeYear(1)" title="下一年">›</button>
+        <span>年度工作計畫表</span>
+      </h1>
       <span id="saveStatus" class="badge badge-save">● 已自動儲存</span>
       <span id="cloudStatus" class="badge badge-cloud" onclick="openCloudModal()" title="點擊設定雲端同步">☁️ 僅本機儲存</span>
     </div>
@@ -505,8 +568,16 @@
   <!-- 主表格 -->
   <div class="table-wrapper">
     <table>
+      <colgroup>
+        <col class="col-handle"><col class="col-cat"><col class="col-plan"><col class="col-type">
+        <col class="col-month"><col class="col-month"><col class="col-month"><col class="col-month">
+        <col class="col-month"><col class="col-month"><col class="col-month"><col class="col-month">
+        <col class="col-month"><col class="col-month"><col class="col-month"><col class="col-month">
+        <col class="col-pct"><col class="col-effect"><col class="col-note">
+      </colgroup>
       <thead>
         <tr>
+          <th class="col-handle" rowspan="2"></th>
           <th class="col-cat" rowspan="2">類別</th>
           <th class="col-plan" rowspan="2">工作計畫內容</th>
           <th class="col-type" rowspan="2"></th>
@@ -565,7 +636,7 @@
   <!-- 雲端設定彈窗 -->
   <div id="cloudModal" class="modal-backdrop">
     <div class="modal">
-      <h2>☁️ Google 試算表雲端同步設定</h2>
+      <h2 id="cloudModalTitle">☁️ Google 試算表雲端同步設定</h2>
       <p>貼上您的 Google Apps Script 網頁應用程式網址（結尾為 <code>/exec</code>），設定後修改計畫會自動上傳同步。</p>
       <input type="text" id="gasUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
       <div class="modal-actions">
@@ -601,8 +672,15 @@
       }
     }
     
-    const STORAGE_KEY = "annual_plan_data_2027_v1";
-    const GAS_URL_KEY = "annual_plan_gas_url_v1";
+    const GAS_URL_KEY = "annual_plan_gas_url_v1";   // 2027 年沿用原本的 key
+    const DEFAULT_YEAR = 2027;
+    const YEAR_KEY = "annual_plan_last_year_v1";
+    let currentYear = DEFAULT_YEAR;
+    // 每個年度各自儲存（2027 的 key 與原本相同，舊資料不會遺失）
+    function storageKey(y = currentYear) { return `annual_plan_data_${y}_v1`; }
+    function gasUrlKey() { return GAS_URL_KEY; }  // 所有年度共用同一個雲端網址
+    let cloudReady = {};                          // 記錄各年度是否已確認後端支援多年度
+    function cloudEndpoint(url, y) { return url + (url.includes("?") ? "&" : "?") + "year=" + y; }
 
     // 預設範例資料
     const SAMPLE_DATA = [
@@ -656,34 +734,31 @@
 
     // 取得目前使用的 GAS 網址
     function getGasUrl() {
-      const saved = localStorage.getItem(GAS_URL_KEY);
+      const saved = localStorage.getItem(gasUrlKey());
       if (saved && saved.trim()) return saved.trim();
       return DEFAULT_GAS_URL.trim();
     }
 
     // 載入本機資料（含防呆保護）
     function loadFromStorage() {
+      const fallback = () => currentYear === DEFAULT_YEAR ? JSON.parse(JSON.stringify(SAMPLE_DATA)) : [];
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(storageKey());
         if (!raw) {
-          plans = JSON.parse(JSON.stringify(SAMPLE_DATA));
+          plans = fallback();
           return;
         }
         const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          plans = parsed;
-        } else {
-          plans = JSON.parse(JSON.stringify(SAMPLE_DATA));
-        }
+        plans = Array.isArray(parsed) ? parsed : fallback();
       } catch (e) {
-        console.warn("本機快取異常，已載入預設範例", e);
-        plans = JSON.parse(JSON.stringify(SAMPLE_DATA));
+        console.warn("本機快取異常，已載入預設資料", e);
+        plans = fallback();
       }
     }
 
     // 儲存至本機並排程雲端上傳
     function saveToStorage(triggerCloud = true) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(plans));
+      localStorage.setItem(storageKey(), JSON.stringify(plans));
       const saveEl = document.getElementById("saveStatus");
       saveEl.textContent = "● 已自動儲存";
 
@@ -706,6 +781,7 @@
       updateCloudBadge("syncing", "☁️ 準備同步...");
       clearTimeout(cloudSyncTimer);
       cloudSyncTimer = setTimeout(() => {
+        cloudSyncTimer = null;
         uploadToCloud();
       }, 1200);
     }
@@ -714,19 +790,25 @@
     async function uploadToCloud() {
       const url = getGasUrl();
       if (!url) return;
+      const y = currentYear;
+      // 非 2027 年度：必須先確認後端已更新為多年度版本，否則不上傳（避免覆蓋 2027 的資料）
+      if (y !== DEFAULT_YEAR && !cloudReady[y]) {
+        updateCloudBadge("error", "☁️ 後端未更新（此年度僅存本機）");
+        return;
+      }
 
       updateCloudBadge("syncing", "☁️ 同步上傳中...");
       try {
-        const res = await fetch(url, {
+        const res = await fetch(cloudEndpoint(url, y), {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify(plans)
         });
         if (!res.ok) throw new Error("HTTP " + res.status);
-        updateCloudBadge("connected", "☁️ 雲端已同步");
+        if (y === currentYear) updateCloudBadge("connected", "☁️ 雲端已同步");
       } catch (err) {
         console.error("雲端上傳失敗:", err);
-        updateCloudBadge("error", "☁️ 同步失敗（已存本機）");
+        if (y === currentYear) updateCloudBadge("error", "☁️ 同步失敗（已存本機）");
       }
     }
 
@@ -738,15 +820,29 @@
         return;
       }
 
+      const y = currentYear;
       updateCloudBadge("syncing", "☁️ 讀取雲端中...");
       try {
-        const res = await fetch(url);
+        const res = await fetch(cloudEndpoint(url, y));
         if (!res.ok) throw new Error("HTTP " + res.status);
-        const data = await res.json();
+        let data = await res.json();
+        if (y !== currentYear) return; // 讀取期間已切換年度，忽略
+
+        if (y !== DEFAULT_YEAR) {
+          // 多年度後端會回傳 {backend:"multi-year", plans:[...]}；舊版後端回傳陣列 => 不可同步
+          if (!data || Array.isArray(data) || data.backend !== "multi-year") {
+            cloudReady[y] = false;
+            updateCloudBadge("error", "☁️ 後端未更新（此年度僅存本機）");
+            if (showAlert) alert("目前的 Google Apps Script 還是舊版，請先更新後端程式並重新部署，才能同步 2027 以外的年度。");
+            return;
+          }
+          data = data.plans;
+        }
+        cloudReady[y] = true;
 
         if (Array.isArray(data) && data.length > 0) {
           plans = data;
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(plans));
+          localStorage.setItem(storageKey(), JSON.stringify(plans));
           renderTable();
           updateCloudBadge("connected", "☁️ 雲端已連線");
           if (showAlert) alert("已成功從雲端載入最新計畫！");
@@ -809,6 +905,16 @@
 
         // 上列：預計
         const trTop = document.createElement("tr");
+        trTop.dataset.id = item.id;
+
+        // 拖曳把手（整列排序）
+        const tdHandle = document.createElement("td");
+        tdHandle.rowSpan = 2;
+        tdHandle.className = "handle-cell";
+        tdHandle.textContent = "⋮⋮";
+        tdHandle.title = "按住拖曳可調整此項目順序";
+        tdHandle.addEventListener("pointerdown", (e) => startRowDrag(e, item.id));
+        trTop.appendChild(tdHandle);
 
         // 類別
         const tdCat = document.createElement("td");
@@ -834,6 +940,7 @@
         txtTitle.value = item.title || "";
         txtTitle.placeholder = "輸入工作計畫內容...";
         txtTitle.oninput = (e) => {
+          autoGrow(e.target);
           item.title = e.target.value;
           saveToStorage();
         };
@@ -872,6 +979,7 @@
         txtEffect.value = item.effect || "";
         txtEffect.placeholder = "輸入預計成效...";
         txtEffect.oninput = (e) => {
+          autoGrow(e.target);
           item.effect = e.target.value;
           saveToStorage();
         };
@@ -893,6 +1001,7 @@
 
         // 下列：實際
         const trBottom = document.createElement("tr");
+        trBottom.dataset.id = item.id;
         const tdTypeBottom = document.createElement("td");
         tdTypeBottom.className = "row-type-label";
         tdTypeBottom.textContent = "實際";
@@ -905,6 +1014,146 @@
 
         tbody.appendChild(trBottom);
       });
+
+      if (visiblePlans.length === 0) {
+        const trEmpty = document.createElement("tr");
+        trEmpty.innerHTML = `<td class="empty-hint" colspan="19">目前沒有項目，請按右上角「＋ 新增項目」開始建立 ${currentYear} 年的計畫</td>`;
+        tbody.appendChild(trEmpty);
+      }
+      resizeAllTextareas();
+    }
+
+    // 文字框依內容自動長高（最高 260px，超過再捲動）
+    function autoGrow(el) {
+      el.style.height = "auto";
+      el.style.height = Math.min(Math.max(el.scrollHeight + 2, 64), 260) + "px";
+    }
+    function resizeAllTextareas() {
+      document.querySelectorAll("#planBody .cell-textarea").forEach(autoGrow);
+    }
+    window.addEventListener("resize", resizeAllTextareas);
+
+    // ==========================================
+    // 整列拖曳排序（滑鼠與手機觸控皆可）
+    // ==========================================
+    let rowDrag = null;
+    let rowDragScrollTimer = null;
+
+    function rowsOf(id) {
+      return Array.from(document.querySelectorAll("#planBody tr[data-id]")).filter(tr => tr.dataset.id === id);
+    }
+    function clearDropMarks() {
+      document.querySelectorAll("#planBody tr").forEach(tr =>
+        tr.classList.remove("drop-before", "drop-after", "drop-after-top"));
+    }
+
+    function startRowDrag(e, id) {
+      if (e.button !== undefined && e.button !== 0) return;
+      e.preventDefault();
+      rowDrag = { id, targetId: null, after: false, y: e.clientY };
+      rowsOf(id).forEach(tr => tr.classList.add("dragging"));
+      document.body.classList.add("row-dragging");
+      document.addEventListener("pointermove", onRowDragMove);
+      document.addEventListener("pointerup", endRowDrag);
+      document.addEventListener("pointercancel", cancelRowDrag);
+      rowDragScrollTimer = setInterval(() => {
+        if (!rowDrag) return;
+        if (rowDrag.y < 70) window.scrollBy(0, -18);
+        else if (rowDrag.y > window.innerHeight - 70) window.scrollBy(0, 18);
+      }, 30);
+    }
+
+    function onRowDragMove(e) {
+      if (!rowDrag) return;
+      rowDrag.y = e.clientY;
+      clearDropMarks();
+      rowDrag.targetId = null;
+      const el = document.elementFromPoint(e.clientX, e.clientY);
+      const tr = el && el.closest ? el.closest("#planBody tr[data-id]") : null;
+      if (!tr || tr.dataset.id === rowDrag.id) return;
+      const pair = rowsOf(tr.dataset.id);
+      if (pair.length < 2) return;
+      const top = pair[0].getBoundingClientRect().top;
+      const bottom = pair[1].getBoundingClientRect().bottom;
+      const after = e.clientY > (top + bottom) / 2;
+      rowDrag.targetId = tr.dataset.id;
+      rowDrag.after = after;
+      if (after) {
+        pair[0].classList.add("drop-after-top");
+        pair[1].classList.add("drop-after");
+      } else {
+        pair[0].classList.add("drop-before");
+      }
+    }
+
+    function cleanupRowDrag() {
+      document.removeEventListener("pointermove", onRowDragMove);
+      document.removeEventListener("pointerup", endRowDrag);
+      document.removeEventListener("pointercancel", cancelRowDrag);
+      clearInterval(rowDragScrollTimer);
+      document.body.classList.remove("row-dragging");
+      clearDropMarks();
+      document.querySelectorAll("#planBody tr.dragging").forEach(tr => tr.classList.remove("dragging"));
+    }
+
+    function cancelRowDrag() {
+      cleanupRowDrag();
+      rowDrag = null;
+    }
+
+    function endRowDrag() {
+      const d = rowDrag;
+      cleanupRowDrag();
+      rowDrag = null;
+      if (!d || !d.targetId) return;
+      const from = plans.findIndex(p => p.id === d.id);
+      if (from < 0) return;
+      const [moved] = plans.splice(from, 1);
+      let to = plans.findIndex(p => p.id === d.targetId);
+      if (to < 0) { plans.push(moved); } else { plans.splice(d.after ? to + 1 : to, 0, moved); }
+      saveToStorage();
+      renderTable();
+    }
+
+    // ==========================================
+    // 年份切換
+    // ==========================================
+    function changeYear(delta) {
+      setYear(currentYear + delta);
+    }
+
+    function setYear(value) {
+      const y = parseInt(value, 10);
+      const input = document.getElementById("yearInput");
+      if (isNaN(y) || y < 2000 || y > 2100) {
+        input.value = currentYear;
+        return;
+      }
+      if (y === currentYear) { input.value = currentYear; return; }
+
+      // 切換前，若有尚未上傳的修改，先立刻上傳（使用舊年度的資料與網址）
+      if (cloudSyncTimer) {
+        clearTimeout(cloudSyncTimer);
+        cloudSyncTimer = null;
+        uploadToCloud();
+      }
+
+      currentYear = y;
+      localStorage.setItem(YEAR_KEY, String(y));
+      applyYearToUI();
+      loadFromStorage();
+      document.getElementById("categoryFilter").value = "ALL";
+      renderTable();
+      if (getGasUrl()) {
+        syncFromCloud(false);
+      } else {
+        updateCloudBadge("local", "☁️ 僅本機儲存");
+      }
+    }
+
+    function applyYearToUI() {
+      document.getElementById("yearInput").value = currentYear;
+      document.title = `${currentYear} 年度工作計畫表`;
     }
 
     // 建立甘特圖單一月份儲存格（支援點擊與拖曳）
@@ -1008,6 +1257,7 @@
     // 雲端設定彈窗操作
     function openCloudModal() {
       document.getElementById("gasUrlInput").value = getGasUrl();
+      document.getElementById("cloudModalTitle").textContent = "☁️ Google 試算表雲端同步設定（所有年度共用）";
       document.getElementById("cloudModal").classList.add("open");
     }
 
@@ -1021,13 +1271,13 @@
         alert("請輸入有效的 Google Apps Script 網址！");
         return;
       }
-      localStorage.setItem(GAS_URL_KEY, url);
+      localStorage.setItem(gasUrlKey(), url);
       closeCloudModal();
       uploadToCloud();
     }
 
     function clearCloudUrl() {
-      localStorage.removeItem(GAS_URL_KEY);
+      localStorage.removeItem(gasUrlKey());
       document.getElementById("gasUrlInput").value = "";
       updateCloudBadge("local", "☁️ 僅本機儲存");
       closeCloudModal();
@@ -1039,7 +1289,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `2027_年度工作計畫_${new Date().toISOString().slice(0,10)}.json`;
+      a.download = `${currentYear}_年度工作計畫_${new Date().toISOString().slice(0,10)}.json`;
       a.click();
       URL.revokeObjectURL(url);
     }
@@ -1072,7 +1322,12 @@
     }
 
     // 初始化
-    function init() {if (sessionStorage.getItem("plan_unlocked") === "true") {
+    function init() {
+      const savedYear = parseInt(localStorage.getItem(YEAR_KEY), 10);
+      currentYear = (savedYear >= 2000 && savedYear <= 2100) ? savedYear : DEFAULT_YEAR;
+      applyYearToUI();
+      if (!getGasUrl()) updateCloudBadge("local", "☁️ 僅本機儲存");
+      if (sessionStorage.getItem("plan_unlocked") === "true") {
         document.getElementById("authOverlay").classList.add("hidden");
       }
       loadFromStorage();
