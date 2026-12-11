@@ -521,6 +521,74 @@
     tr.drop-after > td { box-shadow: inset 0 -4px 0 var(--header-red); }
     tr.drop-after-top > td[rowspan] { box-shadow: inset 0 -4px 0 var(--header-red); }
     .empty-hint { text-align: center; color: #64748b; padding: 28px !important; font-size: 16px; }
+
+    /* ==========================================
+       配色調整：依類別自動上色、季度分區底色、減少大片白色
+       ========================================== */
+    :root { --bg-mint: #d5e5db; --border-gray: #c3d3ca; }
+    body { background: linear-gradient(160deg, #d5e5db 0%, #e4eee8 100%); background-attachment: fixed; }
+
+    .toolbar { background: linear-gradient(90deg, #ffffff 0%, #eaf4ee 100%); border: 1px solid #c9dccf; }
+    .filter-box { background: #eef5f0; border-color: #b7cdbf; }
+    button { background: #f4f9f6; border-color: #b7cdbf; }
+    button:hover { background: #e3efe8; }
+    .btn-primary { background: var(--header-red); border-color: var(--header-red); }
+    .btn-primary:hover { background: #8b1515; }
+    .btn-cloud { background: #e3f1fb; border-color: #a9d3ee; }
+    .btn-cloud:hover { background: #d3e8f7; }
+    .btn-danger { background: #fef2f2; border-color: #fecaca; }
+
+    .table-wrapper { background: #eef4f0; border: 1px solid #b7cdbf; box-shadow: 0 3px 12px rgba(30, 60, 45, 0.14); }
+
+    /* 表頭：紅色漸層，Q2 / Q4 稍深作區隔 */
+    thead th { background: linear-gradient(180deg, #b32020 0%, #9b1818 100%); border-color: #c85a5a; }
+    thead tr:first-child th:nth-child(6),
+    thead tr:first-child th:nth-child(8),
+    thead tr:nth-child(2) th:nth-child(n+4):nth-child(-n+6),
+    thead tr:nth-child(2) th:nth-child(n+10):nth-child(-n+12) {
+      background: linear-gradient(180deg, #8d1515 0%, #761111 100%);
+    }
+
+    /* 每個項目依類別套色（--h 色相、--s 飽和度由 JS 設定） */
+    #planBody tr[data-id] { --h: 150; --s: 40%; }
+    #planBody tr[data-id] > td {
+      background-color: hsl(var(--h) var(--s) 93%);
+      border-color: hsl(var(--h) calc(var(--s) - 17%) 80%);
+    }
+    #planBody tr[data-id] > td.handle-cell {
+      background-color: hsl(var(--h) var(--s) 78%);
+      color: hsl(var(--h) 45% 28%);
+    }
+    #planBody tr[data-id] > td.handle-cell:hover { background-color: hsl(var(--h) var(--s) 68%); color: var(--header-red); }
+    #planBody tr[data-id] > td.cat-cell { background-color: hsl(var(--h) var(--s) 86%); }
+    #planBody tr[data-id] > td.row-type-label {
+      background-color: hsl(var(--h) var(--s) 86%);
+      color: hsl(var(--h) 45% 25%);
+    }
+
+    /* 甘特圖空格：淡色底，空格維持白色 */
+    #planBody tr[data-id] > td.gantt-cell { background-color: #ffffff; }
+    #planBody tr[data-id] > td.gantt-cell.q-alt { background-color: #ffffff; }
+    #planBody tr[data-id] > td.gantt-cell.planned.active { background-color: var(--planned-blue); }
+    #planBody tr[data-id] > td.gantt-cell.actual.active { background-color: var(--actual-green); }
+
+    /* 輸入框：半透明白，透出類別底色 */
+    #planBody .cell-input, #planBody .cell-textarea {
+      background: rgba(255, 255, 255, 0.72);
+      border-color: hsl(var(--h) calc(var(--s) - 17%) 72%);
+    }
+    #planBody .cell-input:focus, #planBody .cell-textarea:focus { background: #ffffff; }
+    #planBody .cell-input { font-weight: 700; }
+    #planBody .btn-note { background: rgba(255, 255, 255, 0.75); border-color: hsl(var(--h) calc(var(--s) - 17%) 70%); }
+    #planBody .btn-note.has-note { background: var(--note-yellow); border-color: var(--note-yellow-border); }
+    #planBody .progress-track { background: rgba(255, 255, 255, 0.85); }
+
+    /* 項目與項目之間加粗分隔線 */
+    #planBody tr[data-id] > td[rowspan],
+    #planBody tr.item-last > td { border-bottom: 3px solid hsl(var(--h) calc(var(--s) - 12%) 62%); }
+
+    .empty-hint { background: #f4f9f6; }
+    .footer-legend { color: #3b5246; }
   </style>
 </head>
 <body>
@@ -906,6 +974,7 @@
         // 上列：預計
         const trTop = document.createElement("tr");
         trTop.dataset.id = item.id;
+        applyRowTheme(trTop, item.category);
 
         // 拖曳把手（整列排序）
         const tdHandle = document.createElement("td");
@@ -919,6 +988,7 @@
         // 類別
         const tdCat = document.createElement("td");
         tdCat.rowSpan = 2;
+        tdCat.className = "cat-cell";
         const inputCat = document.createElement("input");
         inputCat.type = "text";
         inputCat.className = "cell-input";
@@ -926,6 +996,9 @@
         inputCat.placeholder = "類別";
         inputCat.onchange = (e) => {
           item.category = e.target.value;
+          document.querySelectorAll("#planBody tr[data-id]").forEach(tr => {
+            if (tr.dataset.id === item.id) applyRowTheme(tr, item.category);
+          });
           saveToStorage();
           updateCategoryFilter();
         };
@@ -1002,6 +1075,8 @@
         // 下列：實際
         const trBottom = document.createElement("tr");
         trBottom.dataset.id = item.id;
+        trBottom.classList.add("item-last");
+        applyRowTheme(trBottom, item.category);
         const tdTypeBottom = document.createElement("td");
         tdTypeBottom.className = "row-type-label";
         tdTypeBottom.textContent = "實際";
@@ -1021,6 +1096,22 @@
         tbody.appendChild(trEmpty);
       }
       resizeAllTextareas();
+    }
+
+    // 依類別名稱決定顏色（同類別永遠同色）
+    // 刻意避開藍色與綠色（甘特圖已用這兩色），改用紫、米、粉、珊瑚、黃、洋紅
+    const CAT_HUES = [52, 300, 32, 275, 340, 12];
+    function applyRowTheme(tr, cat) {
+      cat = (cat || "").trim();
+      if (!cat) {
+        tr.style.setProperty("--h", 150);
+        tr.style.setProperty("--s", "8%");
+        return;
+      }
+      let h = 0;
+      for (const ch of cat) h = (h * 31 + ch.codePointAt(0)) % 1000003;
+      tr.style.setProperty("--h", CAT_HUES[h % CAT_HUES.length]);
+      tr.style.setProperty("--s", "42%");
     }
 
     // 文字框依內容自動長高（最高 260px，超過再捲動）
@@ -1159,7 +1250,7 @@
     // 建立甘特圖單一月份儲存格（支援點擊與拖曳）
     function createGanttCell(item, type, monthIdx) {
       const td = document.createElement("td");
-      td.className = `gantt-cell ${type}` + (item[type][monthIdx] ? " active" : "");
+      td.className = `gantt-cell ${type}` + (Math.floor(monthIdx / 3) % 2 === 1 ? " q-alt" : "") + (item[type][monthIdx] ? " active" : "");
 
       td.addEventListener("mousedown", (e) => {
         e.preventDefault();
